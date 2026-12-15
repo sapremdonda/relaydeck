@@ -8,6 +8,7 @@ import { Head, Link, useForm } from '@inertiajs/vue3';
 
 const form = useForm({
     name: '',
+    workspace_name: '',
     email: '',
     password: '',
     password_confirmation: '',
@@ -39,6 +40,21 @@ const submit = () => {
                 />
 
                 <InputError class="mt-2" :message="form.errors.name" />
+            </div>
+
+            <div class="mt-4">
+                <InputLabel for="workspace_name" value="Agency / workspace name" />
+
+                <TextInput
+                    id="workspace_name"
+                    type="text"
+                    class="mt-1 block w-full"
+                    v-model="form.workspace_name"
+                    placeholder="Acme Advisory"
+                    autocomplete="organization"
+                />
+
+                <InputError class="mt-2" :message="form.errors.workspace_name" />
             </div>
 
             <div class="mt-4">

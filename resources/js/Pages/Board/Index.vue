@@ -1,0 +1,365 @@
+<script setup>
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { Head, usePage } from '@inertiajs/vue3';
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import Modal from '@/Components/Modal.vue';
+import PrimaryButton from '@/Components/PrimaryButton.vue';
+import SecondaryButton from '@/Components/SecondaryButton.vue';
+import ClientDrawer from '@/Components/Board/ClientDrawer.vue';
+import KanbanCard from '@/Components/Board/KanbanCard.vue';
+import NewClientModal from '@/Components/Board/NewClientModal.vue';
+import { useKanbanStore } from '@/Stores/useKanbanStore';
+import { STAGE_ACCENT } from '@/Support/format';
+
+const props = defineProps({
+    workspace: { type: Object, required: true },
+    stages: { type: Array, required: true },
+    clients: { type: Array, required: true },
+    defaultChecklist: { type: Array, default: () => [] },
+    focusClientId: { type: Number, default: null },
+    staleAfterHours: { type: Number, default: 48 },
+    can: { type: Object, default: () => ({}) },
+});
+
+const store = useKanbanStore();
+const page = usePage();
+
+// Re-hydrate whenever Inertia hands us fresh props (after create / delete).
+watch(() => props.clients, (clients) => store.hydrate(props.stages, clients), { immediate: true });
+
+// ---------------------------------------------------------------------
+// Search
+// ---------------------------------------------------------------------
+
+const search = ref('');
+const needle = computed(() => search.value.trim().toLowerCase());
+
+function visibleCards(stage) {
+    const cards = store.cardsIn(stage);
+    if (!needle.value) return cards;
+
+    return cards.filter((card) =>
+        [card.name, card.company_name, card.email].some((v) => v?.toLowerCase().includes(needle.value)),
+    );
+}
+
+// ---------------------------------------------------------------------
+// Drag and drop (native HTML5)
+// ---------------------------------------------------------------------
+
+const draggingId = ref(null);
+/** { stage, beforeId } where beforeId === null means "end of column". */
+const dropTarget = ref(null);
+
+const draggingCard = computed(() => (draggingId.value ? store.cards[draggingId.value] : null));
+
+function onDragStart(event, id) {
+    if (store.isPending(id)) {
+        event.preventDefault();
+        return;
+    }
+
+    draggingId.value = id;
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', String(id));
+}
+
+function onDragEnd() {
+    draggingId.value = null;
+    dropTarget.value = null;
+}
+
+function columnState(stage) {
+    if (!draggingCard.value) return 'idle';
+    if (draggingCard.value.stage === stage) return 'origin';
+    if (!store.canDrop(draggingId.value, stage)) return 'blocked';
+
+    return store.guardWarning(draggingId.value, stage) ? 'warning' : 'allowed';
+}
+
+function onDragOver(event, stage) {
+    if (!draggingId.value || !store.canDrop(draggingId.value, stage)) return;
+
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+
+    const cardEls = [...event.currentTarget.querySelectorAll('[data-card-id]')].filter(
+        (el) => Number(el.dataset.cardId) !== draggingId.value,
+    );
+
+    const before = cardEls.find((el) => {
+        const rect = el.getBoundingClientRect();
+        return event.clientY < rect.top + rect.height / 2;
+    });
+
+    dropTarget.value = { stage, beforeId: before ? Number(before.dataset.cardId) : null };
+}
+
+function onDragLeave(event, stage) {
+    if (!event.currentTarget.contains(event.relatedTarget) && dropTarget.value?.stage === stage) {
+        dropTarget.value = null;
+    }
+}
+
+function onDrop(event, stage) {
+    event.preventDefault();
+    const id = draggingId.value ?? Number(event.dataTransfer.getData('text/plain'));
+    const target = dropTarget.value;
+    onDragEnd();
+
+    if (!id) return;
+
+    // Translate "drop before card X" into an index in the full column (which
+    // may contain cards hidden by the search filter), excluding the dragged card.
+    const column = (store.columns[stage] ?? []).filter((cardId) => cardId !== id);
+    const index = target?.stage === stage && target.beforeId !== null ? column.indexOf(target.beforeId) : column.length;
+
+    requestMove(id, stage, index === -1 ? column.length : index);
+}
+
+// ---------------------------------------------------------------------
+// Moves (drag, drawer buttons) and the force-override dialog
+// ---------------------------------------------------------------------
+
+const forceDialog = ref(false);
+const overrideReason = ref('');
+const forcing = ref(false);
+
+async function requestMove(id, to, index = null) {
+    const result = await store.moveCard(id, to, index);
+
+    if (result.ok) {
+        const card = store.cards[id];
+        if (card && result.ok && card.stage === to) {
+            const label = store.stageMap[to]?.label;
+            store.notify(`${card.name} moved to ${label}.`, 'success', 2500);
+        }
+        return;
+    }
+
+    if (result.error?.code === 'checklist_incomplete') {
+        overrideReason.value = '';
+        forceDialog.value = true;
+    } else if (result.error) {
+        store.notify(result.error.message, 'error');
+    }
+}
+
+async function confirmForce() {
+    forcing.value = true;
+    const result = await store.forceLastMove(overrideReason.value.trim() || null);
+    forcing.value = false;
+    forceDialog.value = false;
+
+    if (!result.ok && store.lastError) store.notify(store.lastError.message, 'error');
+}
+
+function closeForceDialog() {
+    forceDialog.value = false;
+    store.clearError();
+}
+
+// ---------------------------------------------------------------------
+// Misc: new client modal, flash messages, deep links, keyboard
+// ---------------------------------------------------------------------
+
+const showNewClient = ref(false);
+
+watch(
+    () => page.props.flash,
+    (flash) => {
+        if (flash?.success) store.notify(flash.success, 'success');
+        if (flash?.error) store.notify(flash.error, 'error');
+    },
+    { immediate: true },
+);
+
+function onKeydown(event) {
+    if (event.key === 'Escape' && store.activeClientId && !forceDialog.value) store.closeClient();
+}
+
+onMounted(() => {
+    window.addEventListener('keydown', onKeydown);
+    if (props.focusClientId && store.cards[props.focusClientId]) store.openClient(props.focusClientId);
+});
+
+onBeforeUnmount(() => {
+    window.removeEventListener('keydown', onKeydown);
+    store.closeClient();
+});
+
+const COLUMN_RING = {
+    allowed: 'ring-2 ring-emerald-400 bg-emerald-50/50',
+    warning: 'ring-2 ring-amber-400 bg-amber-50/50',
+    blocked: 'opacity-50',
+    origin: '',
+    idle: '',
+};
+
+const TOAST_CLASSES = {
+    success: 'bg-emerald-600',
+    error: 'bg-rose-600',
+    info: 'bg-gray-900',
+};
+</script>
+
+<template>
+    <Head title="Onboarding board" />
+
+    <AuthenticatedLayout>
+        <template #header>
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h1 class="text-xl font-semibold leading-tight text-gray-900">Client onboarding</h1>
+                    <p class="text-sm text-gray-500">
+                        {{ clients.length }} {{ clients.length === 1 ? 'client' : 'clients' }} in {{ workspace.name }}
+                    </p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <label class="relative">
+                        <span class="sr-only">Search clients</span>
+                        <input
+                            v-model="search"
+                            type="search"
+                            placeholder="Search clients…"
+                            class="w-56 rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                        />
+                    </label>
+                    <PrimaryButton type="button" @click="showNewClient = true">New client</PrimaryButton>
+                </div>
+            </div>
+        </template>
+
+        <div class="mx-auto max-w-screen-2xl px-4 py-6 sm:px-6 lg:px-8">
+            <div class="flex snap-x gap-4 overflow-x-auto pb-4">
+                <section
+                    v-for="stage in store.stages"
+                    :key="stage.value"
+                    class="flex w-72 shrink-0 snap-start flex-col rounded-xl bg-gray-50 transition xl:w-auto xl:min-w-[15rem] xl:flex-1"
+                    :class="COLUMN_RING[columnState(stage.value)]"
+                    :aria-label="`${stage.label} column`"
+                    @dragover="onDragOver($event, stage.value)"
+                    @dragleave="onDragLeave($event, stage.value)"
+                    @drop="onDrop($event, stage.value)"
+                >
+                    <header class="flex items-center justify-between px-3 pb-2 pt-3" :title="stage.description">
+                        <div class="flex items-center gap-2">
+                            <span class="h-2.5 w-2.5 rounded-full" :class="STAGE_ACCENT[stage.value]" />
+                            <h2 class="text-sm font-semibold text-gray-800">{{ stage.label }}</h2>
+                            <span class="rounded-full bg-white px-2 text-xs font-medium text-gray-500 ring-1 ring-gray-200">
+                                {{ store.countIn(stage.value) }}
+                            </span>
+                        </div>
+                        <span v-if="stage.guarded" class="text-[10px] font-medium uppercase tracking-wide text-gray-400" title="Requires a complete checklist">
+                            Guarded
+                        </span>
+                    </header>
+
+                    <p
+                        v-if="draggingCard && columnState(stage.value) === 'warning'"
+                        class="mx-3 mb-2 rounded-md bg-amber-100 px-2 py-1 text-[11px] text-amber-800"
+                    >
+                        {{ store.guardWarning(draggingId, stage.value) }}
+                    </p>
+
+                    <div class="flex min-h-[8rem] flex-1 flex-col gap-2 px-3 pb-3">
+                        <template v-for="card in visibleCards(stage.value)" :key="card.id">
+                            <div
+                                v-if="dropTarget?.stage === stage.value && dropTarget.beforeId === card.id"
+                                class="h-1 rounded-full bg-indigo-500"
+                            />
+                            <KanbanCard
+                                :card="card"
+                                :pending="store.isPending(card.id)"
+                                :dragging="draggingId === card.id"
+                                :stale-after-hours="staleAfterHours"
+                                @open="store.openClient"
+                                @dragstart="onDragStart"
+                                @dragend="onDragEnd"
+                            />
+                        </template>
+
+                        <div
+                            v-if="dropTarget?.stage === stage.value && dropTarget.beforeId === null"
+                            class="h-1 rounded-full bg-indigo-500"
+                        />
+
+                        <p
+                            v-if="!visibleCards(stage.value).length"
+                            class="flex flex-1 items-center justify-center rounded-lg border border-dashed border-gray-200 p-4 text-center text-xs text-gray-400"
+                        >
+                            {{ needle ? 'No matches' : stage.description }}
+                        </p>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <ClientDrawer @request-move="({ id, to }) => requestMove(id, to)" />
+
+        <NewClientModal :show="showNewClient" :default-checklist="defaultChecklist" @close="showNewClient = false" />
+
+        <!-- Checklist guard dialog -->
+        <Modal :show="forceDialog" max-width="md" @close="closeForceDialog">
+            <div v-if="store.lastError" class="p-6">
+                <h2 class="text-lg font-semibold text-gray-900">Checklist incomplete</h2>
+                <p class="mt-2 text-sm text-gray-600">{{ store.lastError.message }}</p>
+
+                <ul class="mt-3 space-y-1">
+                    <li v-for="blocker in store.lastError.blockers" :key="blocker.id" class="flex items-center justify-between rounded-md bg-gray-50 px-3 py-1.5 text-sm">
+                        <span class="text-gray-800">{{ blocker.title }}</span>
+                        <span class="text-xs capitalize text-gray-500">{{ blocker.status }}</span>
+                    </li>
+                </ul>
+
+                <template v-if="store.lastError.canForce">
+                    <label for="override-reason" class="mt-5 block text-sm font-medium text-gray-700">
+                        Reason for overriding (recorded in the activity log)
+                    </label>
+                    <textarea
+                        id="override-reason"
+                        v-model="overrideReason"
+                        rows="2"
+                        maxlength="500"
+                        class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                        placeholder="e.g. Originals received in person"
+                    />
+                </template>
+                <p v-else class="mt-5 text-sm text-gray-500">Only the workspace owner can override the checklist guard.</p>
+
+                <div class="mt-6 flex justify-end gap-3">
+                    <SecondaryButton type="button" @click="closeForceDialog">Cancel</SecondaryButton>
+                    <button
+                        v-if="store.lastError.canForce"
+                        type="button"
+                        class="inline-flex items-center rounded-md bg-amber-600 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:bg-amber-500 disabled:opacity-50"
+                        :disabled="forcing"
+                        @click="confirmForce"
+                    >
+                        Move anyway
+                    </button>
+                </div>
+            </div>
+        </Modal>
+
+        <!-- Toasts -->
+        <div class="pointer-events-none fixed bottom-4 right-4 z-[60] flex w-80 flex-col gap-2" aria-live="polite">
+            <TransitionGroup
+                enter-active-class="transition duration-200 ease-out"
+                enter-from-class="translate-y-2 opacity-0"
+                leave-active-class="transition duration-150 ease-in"
+                leave-to-class="opacity-0"
+            >
+                <div
+                    v-for="toast in store.toasts"
+                    :key="toast.id"
+                    class="pointer-events-auto flex items-start justify-between gap-3 rounded-lg px-4 py-3 text-sm text-white shadow-lg"
+                    :class="TOAST_CLASSES[toast.type]"
+                >
+                    <span>{{ toast.message }}</span>
+                    <button type="button" class="text-white/70 hover:text-white" aria-label="Dismiss" @click="store.dismissToast(toast.id)">×</button>
+                </div>
+            </TransitionGroup>
+        </div>
+    </AuthenticatedLayout>
+</template>

@@ -1,5 +1,9 @@
 <?php
 
+use App\Enums\ChecklistItemStatus;
+use App\Enums\ClientStage;
+use App\Models\Client;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -47,4 +51,36 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/*
+|--------------------------------------------------------------------------
+| RelayDeck helpers
+|--------------------------------------------------------------------------
+*/
+
+/**
+ * Create a workspace owner and a client card with a checklist.
+ *
+ * @return array{0: User, 1: Client}
+ */
+function ownerWithClient(ClientStage $stage = ClientStage::DocsPending, int $required = 2, int $optional = 1): array
+{
+    $owner = User::factory()->create();
+
+    $client = Client::factory()
+        ->for($owner->workspace)
+        ->inStage($stage)
+        ->withChecklist($required, $optional)
+        ->create();
+
+    return [$owner->fresh(), $client->fresh()];
+}
+
+function setItemStatus(Client $client, ChecklistItemStatus $status, bool $requiredOnly = true): void
+{
+    $client->checklistItems()
+        ->when($requiredOnly, fn ($q) => $q->where('is_required', true))
+        ->get()
+        ->each(fn ($item) => $item->forceFill(['status' => $status])->save());
 }
