@@ -60,6 +60,18 @@ Open http://localhost:8000 and sign in as **owner@relaydeck.test** / `password`.
 **member@relaydeck.test**, a member who cannot force transitions or delete clients. With the default
 `MAIL_MAILER=log`, outgoing e-mails, including portal links, are written to `storage/logs/laravel.log`.
 
+Prefer separate terminals (e.g. in VS Code)? `composer dev` is equivalent to running these three together:
+
+```bash
+php artisan serve          # http://localhost:8000
+npm run dev                # Vite dev server with hot reload
+php artisan queue:listen   # sends the e-mails and notifications
+```
+
+Without a queue worker the board and portal still work, but e-mails wait in the `jobs` table. You can
+set `QUEUE_CONNECTION=sync` in `.env` to send them inline instead. Keep `APP_URL` matching the address
+you browse (default `http://localhost:8000`), because e-mailed portal links are built from it.
+
 In production, run a queue worker and the scheduler:
 
 ```bash
