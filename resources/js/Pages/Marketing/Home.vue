@@ -71,8 +71,8 @@ const highlights = [
                             card moves to the next stage the moment it's ready.
                         </p>
                         <div class="mt-7 flex flex-wrap gap-3">
-                            <Link v-if="!page.props.auth.user" :href="route('register')" class="btn-primary !px-6 !py-3.5">Start free trial <span class="arrow">→</span></Link>
-                            <Link v-else :href="route('board.index')" class="btn-primary !px-6 !py-3.5">Open your board <span class="arrow">→</span></Link>
+                            <Link v-if="!page.props.auth.user" :href="route('register')" class="btn-primary !px-6 !py-3.5">Start free trial <Icon name="arrow-right" class="arrow h-4 w-4" /></Link>
+                            <Link v-else :href="route('board.index')" class="btn-primary !px-6 !py-3.5">Open your board <Icon name="arrow-right" class="arrow h-4 w-4" /></Link>
                             <Link href="/how-it-works" class="btn-outline !px-6 !py-3.5">How it works</Link>
                         </div>
                         <p class="mt-4 font-mono text-[11px] uppercase tracking-wider text-gray-400">
@@ -100,7 +100,7 @@ const highlights = [
                     Built for the busiest week of every engagement: <span class="italic text-indigo-600">the first one.</span>
                 </h2>
                 <Link v-reveal="100" href="/features" class="group text-sm font-semibold text-fg">
-                    <span class="link-underline">Explore every feature</span> <span class="arrow">→</span>
+                    <span class="link-underline">Explore every feature</span> <Icon name="arrow-right" class="arrow h-4 w-4" />
                 </Link>
             </div>
 
@@ -133,7 +133,7 @@ const highlights = [
                         Every client follows the same strict path, so nothing is skipped and nobody wonders who has the baton.
                     </p>
                     <Link href="/how-it-works" class="btn mt-8 border border-white/20 text-white hover:-translate-y-0.5 hover:bg-white/10">
-                        Walk through it <span class="arrow">→</span>
+                        Walk through it <Icon name="arrow-right" class="arrow h-4 w-4" />
                     </Link>
                 </div>
                 <ol class="space-y-2">
@@ -147,7 +147,7 @@ const highlights = [
                             <span class="font-mono text-xs text-[#8C8172]">0{{ index + 1 }}</span>
                             <span class="font-display text-3xl">{{ stage }}</span>
                         </span>
-                        <span class="text-[#6F6557] transition group-hover:translate-x-1 group-hover:text-indigo-400">→</span>
+                        <Icon name="arrow-right" class="h-5 w-5 text-[#6F6557] transition group-hover:translate-x-1 group-hover:text-indigo-400" />
                     </li>
                 </ol>
             </div>
@@ -163,7 +163,7 @@ const highlights = [
                         Unlimited clients and teammates for {{ plan.price }} a month. No per-seat maths, no feature tiers.
                     </p>
                     <Link href="/pricing" class="group mt-6 inline-flex text-sm font-semibold text-fg">
-                        <span class="link-underline">See pricing</span>&nbsp;<span class="arrow">→</span>
+                        <span class="link-underline">See pricing</span>&nbsp;<Icon name="arrow-right" class="arrow h-4 w-4" />
                     </Link>
                 </div>
 

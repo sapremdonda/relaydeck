@@ -18,7 +18,7 @@ const { step } = useLoop(2, { interval: 2600, el: root });
         <Transition mode="out-in" enter-active-class="transition duration-500 ease-out" enter-from-class="translate-y-3 opacity-0" leave-active-class="transition duration-200" leave-to-class="opacity-0">
             <div v-if="step === 1" class="glass rounded-2xl p-5 shadow-[0_20px_40px_-24px_rgb(23_19_15/0.45)]">
                 <div class="flex items-center gap-3">
-                    <span class="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-50 text-lg animate-wiggle">🔔</span>
+                    <span class="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-50 text-indigo-600"><Icon name="bell" class="h-5 w-5 origin-top animate-wiggle" /></span>
                     <div>
                         <p class="text-sm font-semibold text-fg">Reminder: 2 documents still needed</p>
                         <p class="text-xs text-gray-500">To Rohan Gupta · from Northwind Advisory</p>

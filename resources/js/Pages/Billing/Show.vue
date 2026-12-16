@@ -136,7 +136,7 @@ const included = ['Unlimited clients', 'Unlimited teammates', 'Client portal & r
                         </p>
                         <ul class="mt-4 grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm text-gray-600">
                             <li v-for="item in included" :key="item" class="flex items-center gap-2">
-                                <span class="text-indigo-600">✓</span> {{ item }}
+                                <Icon name="check" class="h-4 w-4 text-indigo-600" /> {{ item }}
                             </li>
                         </ul>
                     </div>

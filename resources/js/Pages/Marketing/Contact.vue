@@ -67,7 +67,7 @@ const field = 'mt-2 block w-full rounded-xl border-gray-300 bg-surface px-4 py-3
             <div v-reveal="120" class="card-surface p-6 sm:p-10 lg:col-span-3">
                 <Transition enter-active-class="transition duration-300" enter-from-class="opacity-0 -translate-y-1">
                     <div v-if="sent" class="mb-8 flex items-start gap-3 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">
-                        <span class="mt-0.5">✓</span>{{ sent }}
+                        <Icon name="check" class="mt-0.5 h-4 w-4" />{{ sent }}
                     </div>
                 </Transition>
 
@@ -107,7 +107,7 @@ const field = 'mt-2 block w-full rounded-xl border-gray-300 bg-surface px-4 py-3
                     <InputError :message="form.errors.website" />
 
                     <button type="submit" class="btn-ink w-full !py-4 !text-base" :disabled="form.processing">
-                        {{ form.processing ? 'Sending…' : 'Send message' }} <span v-if="!form.processing" class="arrow">→</span>
+                        {{ form.processing ? 'Sending…' : 'Send message' }} <Icon v-if="!form.processing" name="arrow-right" class="arrow h-4 w-4" />
                     </button>
                 </form>
             </div>

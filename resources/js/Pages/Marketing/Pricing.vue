@@ -60,8 +60,8 @@ const faqs = [
                         <p class="mt-10 font-display text-8xl leading-none">{{ plan.price }}</p>
                         <p class="mt-3 text-[#A39887]">per workspace, per month</p>
                         <div class="mt-auto pt-10">
-                            <Link v-if="!page.props.auth.user" :href="route('register')" class="btn-primary w-full !py-4 !text-base">Start {{ plan.trial_days }}-day free trial <span class="arrow">→</span></Link>
-                            <Link v-else :href="route('billing.show')" class="btn-primary w-full !py-4 !text-base">Go to billing <span class="arrow">→</span></Link>
+                            <Link v-if="!page.props.auth.user" :href="route('register')" class="btn-primary w-full !py-4 !text-base">Start {{ plan.trial_days }}-day free trial <Icon name="arrow-right" class="arrow h-4 w-4" /></Link>
+                            <Link v-else :href="route('billing.show')" class="btn-primary w-full !py-4 !text-base">Go to billing <Icon name="arrow-right" class="arrow h-4 w-4" /></Link>
                             <p class="mt-4 text-center font-mono text-[11px] uppercase tracking-wider text-[#8C8172]">No card · cancel any time</p>
                         </div>
                     </div>
@@ -72,7 +72,7 @@ const faqs = [
                     <h2 class="text-xl font-semibold text-fg">Everything is included</h2>
                     <ul class="mt-6 grid gap-x-8 gap-y-3.5 sm:grid-cols-2">
                         <li v-for="(item, index) in included" :key="item" v-reveal="160 + index * 40" class="flex gap-3 text-gray-700">
-                            <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-[11px] text-indigo-600">✓</span>
+                            <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-600"><Icon name="check" class="h-3.5 w-3.5" :stroke-width="2.2" /></span>
                             {{ item }}
                         </li>
                     </ul>
@@ -109,7 +109,7 @@ const faqs = [
                     <details v-for="(faq, index) in faqs" :key="faq.q" v-reveal="index * 50" class="group py-5">
                         <summary class="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-medium text-fg">
                             {{ faq.q }}
-                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-300 text-gray-500 transition duration-300 group-open:rotate-45 group-open:border-accent group-open:text-accent">+</span>
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-300 text-gray-500 transition duration-300 group-open:rotate-45 group-open:border-accent group-open:text-accent"><Icon name="plus" class="h-4 w-4" /></span>
                         </summary>
                         <p class="mt-3 max-w-2xl leading-relaxed text-gray-600">{{ faq.a }}</p>
                     </details>

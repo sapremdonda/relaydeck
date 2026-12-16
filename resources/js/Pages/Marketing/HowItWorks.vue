@@ -126,8 +126,8 @@ const roles = [
                         <div class="glass rounded-2xl p-5 transition duration-500" :class="index === active ? 'shadow-[0_20px_40px_-24px_rgb(238_90_42/0.55)]' : ''">
                             <p class="eyebrow text-gray-400">RelayDeck does</p>
                             <ul class="mt-3 space-y-2">
-                                <li v-for="item in step.auto" :key="item" class="flex gap-2.5 text-sm text-gray-700">
-                                    <span class="text-indigo-600">⚡</span>{{ item }}
+                                <li v-for="item in step.auto" :key="item" class="flex items-start gap-2.5 text-sm text-gray-700">
+                                    <Icon name="bolt" class="mt-0.5 h-4 w-4 text-indigo-600" />{{ item }}
                                 </li>
                             </ul>
                         </div>

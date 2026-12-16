@@ -183,10 +183,10 @@ const ACTOR_DOT = { user: 'bg-indigo-500', client: 'bg-amber-500', system: 'bg-g
                                 :href="client.portal.url"
                                 target="_blank"
                                 rel="noopener"
-                                class="rounded-md px-2 py-1 text-xs font-medium text-indigo-600 hover:bg-indigo-50"
+                                class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-indigo-600 hover:bg-indigo-50"
                                 title="Open the client's portal in a new tab. Your visit is not recorded as the client's."
                             >
-                                Preview portal ↗
+                                Preview portal <Icon name="arrow-up-right" class="h-3.5 w-3.5" />
                             </a>
                             <button
                                 type="button"
@@ -216,9 +216,9 @@ const ACTOR_DOT = { user: 'bg-indigo-500', client: 'bg-amber-500', system: 'bg-g
                                 :title="t.blockers.length ? `Blocked by: ${t.blockers.map((b) => b.title).join(', ')}` : ''"
                                 @click="emit('request-move', { id: client.id, to: t.to })"
                             >
-                                <span v-if="!t.forward">←</span>
+                                <Icon v-if="!t.forward" name="arrow-left" class="h-3.5 w-3.5" />
                                 {{ t.forward ? 'Move to' : 'Back to' }} {{ t.stage?.label }}
-                                <span v-if="t.forward">→</span>
+                                <Icon v-if="t.forward" name="arrow-right" class="h-3.5 w-3.5" />
                                 <span v-if="t.blockers.length" class="rounded bg-amber-100 px-1 text-[10px] font-medium text-amber-800">
                                     {{ t.blockers.length }} blocking
                                 </span>

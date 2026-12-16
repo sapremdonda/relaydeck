@@ -20,7 +20,7 @@ const items = ['PAN card', 'Incorporation certificate', 'Signed engagement lette
                 <span
                     class="ml-2 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] transition-all duration-500"
                     :class="index < step ? 'scale-100 bg-emerald-500 text-white' : 'scale-90 border border-dashed border-gray-300 text-transparent'"
-                >✓</span>
+                ><Icon name="check" class="h-3 w-3" :stroke-width="2.5" /></span>
             </li>
         </ul>
         <p class="mt-4 text-center font-mono text-[10px] uppercase tracking-wider text-gray-400">No login · works on any phone</p>

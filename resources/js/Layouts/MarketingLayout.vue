@@ -66,9 +66,9 @@ const year = new Date().getFullYear();
                     <ThemeToggle />
                     <template v-if="!user">
                         <Link :href="route('login')" class="hidden rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:text-fg sm:block">Log in</Link>
-                        <Link :href="route('register')" class="btn-primary hidden !py-2.5 sm:inline-flex">Start free trial <span class="arrow">→</span></Link>
+                        <Link :href="route('register')" class="btn-primary hidden !py-2.5 sm:inline-flex">Start free trial <Icon name="arrow-right" class="arrow h-4 w-4" /></Link>
                     </template>
-                    <Link v-else :href="route('board.index')" class="btn-ink hidden !py-2.5 sm:inline-flex">Open board <span class="arrow">→</span></Link>
+                    <Link v-else :href="route('board.index')" class="btn-ink hidden !py-2.5 sm:inline-flex">Open board <Icon name="arrow-right" class="arrow h-4 w-4" /></Link>
 
                     <button
                         type="button"
@@ -101,16 +101,16 @@ const year = new Date().getFullYear();
                         >
                             <Link :href="item.href" class="flex items-center justify-between border-b border-gray-200 py-4 font-display text-4xl text-fg">
                                 {{ item.label }}
-                                <span class="text-xl" :class="isActive(item.href) ? 'text-accent' : 'text-gray-300'">→</span>
+                                <Icon name="arrow-right" class="h-6 w-6" :class="isActive(item.href) ? 'text-accent' : 'text-gray-300'" />
                             </Link>
                         </li>
                     </ul>
                     <div class="mt-8 grid gap-3 animate-pop-in" style="animation-delay: 300ms">
                         <template v-if="!user">
-                            <Link :href="route('register')" class="btn-primary !py-3.5">Start free trial <span class="arrow">→</span></Link>
+                            <Link :href="route('register')" class="btn-primary !py-3.5">Start free trial <Icon name="arrow-right" class="arrow h-4 w-4" /></Link>
                             <Link :href="route('login')" class="btn-outline !py-3.5">Log in</Link>
                         </template>
-                        <Link v-else :href="route('board.index')" class="btn-ink !py-3.5">Open board <span class="arrow">→</span></Link>
+                        <Link v-else :href="route('board.index')" class="btn-ink !py-3.5">Open board <Icon name="arrow-right" class="arrow h-4 w-4" /></Link>
                     </div>
                 </div>
             </Transition>

@@ -21,7 +21,7 @@ const { step } = useLoop(4, { interval: 1700, el: root });
             </div>
         </div>
         <div class="glass-faint relative rounded-2xl p-3">
-            <p class="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-gray-500">🔒 Under review</p>
+            <p class="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-gray-500"><Icon name="lock" class="h-3.5 w-3.5" /> Under review</p>
             <Transition enter-active-class="transition duration-500 ease-out" enter-from-class="-translate-x-6 opacity-0">
                 <div v-if="step === 3" class="mt-3 rounded-xl border-2 border-accent bg-surface p-3">
                     <p class="text-sm font-semibold text-fg">Fatima Sheikh</p>

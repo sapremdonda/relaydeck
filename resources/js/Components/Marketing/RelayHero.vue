@@ -14,11 +14,11 @@ const STAGES = [
 ];
 
 const FRAMES = [
-    { pct: 0, bar: 'bg-gray-300', line: 'Portal link sent', toast: 'Link e-mailed to Sneha', icon: '✉' },
-    { pct: 66, bar: 'bg-amber-400', line: '2 of 3 documents in', toast: 'passport.pdf uploaded', icon: '↑' },
-    { pct: 100, bar: 'bg-sky-500', line: 'Moved here by itself', toast: 'Last file in. Sent to review', icon: '⚡' },
-    { pct: 100, bar: 'bg-emerald-500', line: '3 of 3 approved', toast: 'Approved by Priya', icon: '✓' },
-    { pct: 100, bar: 'bg-accent', line: 'Handed to delivery', toast: 'Sneha is live', icon: '★' },
+    { pct: 0, bar: 'bg-gray-300', line: 'Portal link sent', toast: 'Link e-mailed to Sneha', icon: 'mail' },
+    { pct: 66, bar: 'bg-amber-400', line: '2 of 3 documents in', toast: 'passport.pdf uploaded', icon: 'upload' },
+    { pct: 100, bar: 'bg-sky-500', line: 'Moved here by itself', toast: 'Last file in. Sent to review', icon: 'bolt' },
+    { pct: 100, bar: 'bg-emerald-500', line: '3 of 3 approved', toast: 'Approved by Priya', icon: 'check' },
+    { pct: 100, bar: 'bg-accent', line: 'Handed to delivery', toast: 'Sneha is live', icon: 'flag' },
 ];
 
 const OTHERS = [
@@ -91,7 +91,7 @@ watch(step, (next, prev) => {
                     leave-to-class="-translate-y-2 opacity-0"
                 >
                     <div :key="step" class="flex items-center gap-2.5 rounded-xl bg-ink px-3.5 py-2.5 text-[13px] text-white shadow-lg">
-                        <span class="flex h-6 w-6 items-center justify-center rounded-md bg-accent text-[12px]">{{ frame.icon }}</span>
+                        <span class="flex h-6 w-6 items-center justify-center rounded-md bg-accent"><Icon :name="frame.icon" class="h-3.5 w-3.5" :stroke-width="2" /></span>
                         {{ frame.toast }}
                     </div>
                 </Transition>
@@ -111,13 +111,13 @@ watch(step, (next, prev) => {
                         <span class="h-2 w-2 rounded-full" :class="stage.dot" />
                         <span class="font-mono text-[11px] uppercase tracking-wider text-gray-600">{{ stage.label }}</span>
                     </span>
-                    <span v-if="index < step" class="text-xs text-emerald-600">✓</span>
+                    <Icon v-if="index < step" name="check" class="h-4 w-4 text-emerald-600" />
                 </div>
                 <Transition enter-active-class="transition duration-300" enter-from-class="opacity-0 -translate-y-1">
                     <div v-if="index === step" class="mt-2.5">
                         <p class="text-sm font-semibold text-fg">Sneha Iyer · <span class="font-normal text-gray-500">Iyer &amp; Sons</span></p>
                         <div class="mt-2 h-1.5 rounded-full bg-gray-100"><div class="h-full rounded-full transition-all duration-700" :class="frame.bar" :style="{ width: `${frame.pct || 6}%` }" /></div>
-                        <p class="mt-2 text-xs text-gray-500"><span class="text-accent">{{ frame.icon }}</span> {{ frame.toast }}</p>
+                        <p class="mt-2 flex items-center gap-1.5 text-xs text-gray-500"><Icon :name="frame.icon" class="h-3.5 w-3.5 text-accent" /> {{ frame.toast }}</p>
                     </div>
                 </Transition>
             </li>

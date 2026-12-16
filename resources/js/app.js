@@ -7,6 +7,7 @@ import { createPinia } from 'pinia';
 import { createApp, h } from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 import { reveal } from './Directives/reveal';
+import Icon from './Components/Icon.vue';
 
 const appName = import.meta.env.VITE_APP_NAME || 'RelayDeck';
 
@@ -36,6 +37,7 @@ createInertiaApp({
             .use(createPinia())
             .use(ZiggyVue)
             .directive('reveal', reveal)
+            .component('Icon', Icon)
             .mount(el);
     },
     progress: {

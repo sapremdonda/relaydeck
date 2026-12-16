@@ -251,7 +251,7 @@ const TOAST_CLASSES = {
         <div class="mx-auto max-w-screen-2xl px-4 py-6 sm:px-6 lg:px-8">
             <!-- First run -->
             <section v-if="!hasClients" class="glass mb-6 rounded-3xl p-6 sm:p-8">
-                <h2 class="text-lg font-semibold text-gray-900">Welcome to RelayDeck 👋</h2>
+                <h2 class="text-lg font-semibold text-gray-900">Welcome to RelayDeck</h2>
                 <p class="mt-1 max-w-2xl text-sm text-gray-600">
                     Add a client and they'll get a private link to upload the documents you need. No account or password required on their side.
                     The board below then keeps itself up to date as they go.
@@ -299,7 +299,7 @@ const TOAST_CLASSES = {
                         Show all
                     </button>
                 </template>
-                <span v-else class="text-gray-500">✓ All caught up. Nothing needs your attention right now.</span>
+                <span v-else class="flex items-center gap-1.5 text-gray-500"><Icon name="check" class="h-4 w-4 text-emerald-600" />All caught up. Nothing needs your attention right now.</span>
             </div>
 
             <div ref="scroller" class="flex gap-4 overflow-x-auto pb-4" :class="drag ? '' : 'snap-x snap-mandatory sm:snap-none'">
@@ -441,7 +441,7 @@ const TOAST_CLASSES = {
                     :class="TOAST_CLASSES[toast.type]"
                 >
                     <span>{{ toast.message }}</span>
-                    <button type="button" class="text-white/70 hover:text-white" aria-label="Dismiss" @click="store.dismissToast(toast.id)">×</button>
+                    <button type="button" class="text-white/70 hover:text-white" aria-label="Dismiss" @click="store.dismissToast(toast.id)"><Icon name="x" class="h-4 w-4" /></button>
                 </div>
             </TransitionGroup>
         </div>
