@@ -59,9 +59,9 @@ const showingNavigationDropdown = ref(false);
                         <div class="hidden gap-3 sm:ms-6 sm:flex sm:items-center">
                             <Link
                                 href="/"
-                                class="glass inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-gray-600 transition hover:-translate-y-0.5 hover:text-fg"
+                                class="glass group inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-gray-600 transition hover:text-fg active:scale-95"
                             >
-                                <Icon name="arrow-left" class="h-4 w-4" />
+                                <Icon name="arrow-left" class="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1" />
                                 <span class="lg:hidden">Website</span>
                                 <span class="hidden lg:inline">Back to website</span>
                             </Link>

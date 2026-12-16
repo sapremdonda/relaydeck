@@ -100,7 +100,7 @@ const extras = [
         <section class="mx-auto mt-32 max-w-6xl px-5 sm:px-6">
             <h2 v-reveal class="display text-5xl sm:text-6xl">And the small things <span class="italic text-indigo-600">that add up.</span></h2>
             <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div v-for="(extra, index) in extras" :key="extra.title" v-reveal="(index % 4) * 70" class="glass group rounded-2xl p-7 transition hover:-translate-y-1">
+                <div v-for="(extra, index) in extras" :key="extra.title" v-reveal="(index % 4) * 70" class="glass group rounded-2xl p-7 transition duration-300 hover:shadow-[0_20px_40px_-24px_rgb(238_90_42/0.5)]">
                     <span class="block h-2 w-2 rotate-45 bg-accent transition-transform duration-300 group-hover:rotate-[225deg]" />
                     <h3 class="mt-5 font-semibold text-fg">{{ extra.title }}</h3>
                     <p class="mt-1.5 text-sm leading-relaxed text-gray-500">{{ extra.text }}</p>

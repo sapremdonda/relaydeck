@@ -45,7 +45,7 @@ const readyForReview = computed(
         tabindex="0"
         role="button"
         :aria-label="`Open ${card.name}`"
-        style="touch-action: manipulation; -webkit-touch-callout: none" class="glass group min-w-0 select-none rounded-xl border border-transparent p-3 transition hover:-translate-y-0.5 hover:border-indigo-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        style="touch-action: manipulation; -webkit-touch-callout: none" class="glass group min-w-0 select-none rounded-xl border border-transparent p-3 transition hover:border-indigo-300 hover:shadow-[0_14px_30px_-18px_rgb(238_90_42/0.55)] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
         :class="[
             readOnly ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing',
             dragging ? 'scale-[0.98] border-dashed opacity-40' : '',

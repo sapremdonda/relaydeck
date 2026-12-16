@@ -239,7 +239,7 @@
      | Buttons
      * ------------------------------------------------------------------ */
     .btn {
-        @apply relative isolate inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl px-5 py-3 text-sm font-semibold transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:cursor-not-allowed disabled:opacity-50;
+        @apply relative isolate inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl px-5 py-3 text-sm font-semibold transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-paper active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50;
     }
 
     /* Glossy highlight across the top of solid buttons. */
@@ -253,16 +253,87 @@
         pointer-events: none;
     }
 
+    /*
+     * Each button family has its own hover:
+     *   primary  - a band of light sweeps across
+     *   ink      - vermilion fills up from the bottom
+     *   outline  - the glass rim glows and the frost thickens
+     *   invert   - ink wipes in from the left (white buttons on colour)
+     */
     .btn-primary {
-        @apply btn btn-gloss bg-indigo-600 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_10px_24px_-10px_rgb(201_70_26/0.75)] hover:-translate-y-0.5 hover:bg-indigo-700;
+        @apply btn btn-gloss bg-indigo-600 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_10px_24px_-10px_rgb(201_70_26/0.75)] hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_14px_30px_-10px_rgb(201_70_26/0.9)];
+    }
+
+    .btn-primary::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.42) 48%, rgb(255 255 255 / 0.1) 56%, transparent 70%);
+        transform: translateX(-130%);
+        transition: transform 0.9s cubic-bezier(0.45, 0, 0.25, 1);
+        pointer-events: none;
+    }
+
+    .btn-primary:hover::after {
+        transform: translateX(130%);
     }
 
     .btn-ink {
-        @apply btn btn-gloss bg-ink text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] hover:-translate-y-0.5 hover:bg-black dark:bg-gray-900 dark:text-ink dark:hover:bg-white;
+        @apply btn btn-gloss bg-ink text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] dark:bg-gray-900 dark:text-ink dark:hover:text-white;
+    }
+
+    .btn-ink::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        background: #c9461a;
+        transform: scaleY(0);
+        transform-origin: bottom;
+        transition: transform 0.35s cubic-bezier(0.65, 0, 0.35, 1);
+        pointer-events: none;
+    }
+
+    .btn-ink:hover::after {
+        transform: scaleY(1);
     }
 
     .btn-outline {
-        @apply btn glass text-fg hover:-translate-y-0.5;
+        @apply btn glass text-fg;
+        transition:
+            box-shadow 0.3s ease,
+            --glass-alpha 0.3s ease,
+            transform 0.2s ease;
+    }
+
+    .btn-outline:hover {
+        --glass-alpha: 0.85;
+        --glass-edge: 238 90 42;
+        --glass-edge-alpha: 0.9;
+        box-shadow:
+            0 0 0 3px rgb(238 90 42 / 0.12),
+            0 12px 28px -14px rgb(238 90 42 / 0.55);
+    }
+
+    .btn-invert::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: #17130f;
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.4s cubic-bezier(0.65, 0, 0.35, 1);
+        pointer-events: none;
+    }
+
+    .btn-invert:hover {
+        color: #fff;
+    }
+
+    .btn-invert:hover::after {
+        transform: scaleX(1);
     }
 
     /* Arrow that nudges forward on hover: <span class="arrow">→</span> */

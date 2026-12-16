@@ -7,11 +7,12 @@ const { isDark, toggle } = useTheme();
 <template>
     <button
         type="button"
-        class="glass relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-fg transition hover:-translate-y-0.5"
+        class="glass group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-fg transition active:scale-90"
         :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
         :title="isDark ? 'Light mode' : 'Dark mode'"
         @click="toggle"
     >
+        <span class="relative flex h-[18px] w-[18px] items-center justify-center transition-transform duration-500 ease-out group-hover:rotate-[40deg]">
         <!-- Sun -->
         <svg
             class="absolute h-[18px] w-[18px] transition-all duration-500"
@@ -29,5 +30,6 @@ const { isDark, toggle } = useTheme();
         >
             <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
         </svg>
+        </span>
     </button>
 </template>

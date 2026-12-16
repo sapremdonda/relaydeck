@@ -109,7 +109,7 @@ const highlights = [
                     v-for="(item, index) in highlights"
                     :key="item.n"
                     v-reveal="index * 110"
-                    class="card-surface flex flex-col overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgb(23_19_15/0.35)]"
+                    class="card-surface flex flex-col overflow-hidden transition duration-300 hover:border-indigo-300/60 hover:shadow-[0_30px_60px_-30px_rgb(23_19_15/0.35)]"
                 >
                     <div class="flex min-h-[19rem] items-center justify-center border-b border-gray-200/50 p-6">
                         <component :is="item.demo" />
@@ -132,7 +132,7 @@ const highlights = [
                     <p class="mt-6 max-w-md leading-relaxed text-[#A39887]">
                         Every client follows the same strict path, so nothing is skipped and nobody wonders who has the baton.
                     </p>
-                    <Link href="/how-it-works" class="btn mt-8 border border-white/20 text-white hover:-translate-y-0.5 hover:bg-white/10">
+                    <Link href="/how-it-works" class="btn mt-8 border border-white/20 text-white hover:border-indigo-400 hover:bg-white/10">
                         Walk through it <Icon name="arrow-right" class="arrow h-4 w-4" />
                     </Link>
                 </div>
