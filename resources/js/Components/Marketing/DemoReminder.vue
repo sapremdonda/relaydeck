@@ -8,7 +8,7 @@ const { step } = useLoop(2, { interval: 2600, el: root });
 
 <template>
     <div ref="root" class="mx-auto w-full max-w-sm space-y-3">
-        <div class="flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-4">
+        <div class="flex items-center gap-3 glass rounded-2xl p-4">
             <span class="font-mono text-xs text-gray-400">48:00:00</span>
             <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-100">
                 <div class="h-full rounded-full bg-amber-400 transition-all ease-linear" :class="step === 0 ? 'w-full duration-[2500ms]' : 'w-0 duration-0'" />
@@ -16,11 +16,11 @@ const { step } = useLoop(2, { interval: 2600, el: root });
             <span class="font-mono text-xs text-gray-400">quiet</span>
         </div>
         <Transition mode="out-in" enter-active-class="transition duration-500 ease-out" enter-from-class="translate-y-3 opacity-0" leave-active-class="transition duration-200" leave-to-class="opacity-0">
-            <div v-if="step === 1" class="rounded-2xl border border-gray-200 bg-white p-5 shadow-[0_20px_40px_-24px_rgb(23_19_15/0.45)]">
+            <div v-if="step === 1" class="glass rounded-2xl p-5 shadow-[0_20px_40px_-24px_rgb(23_19_15/0.45)]">
                 <div class="flex items-center gap-3">
                     <span class="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-50 text-lg animate-wiggle">🔔</span>
                     <div>
-                        <p class="text-sm font-semibold text-ink">Reminder: 2 documents still needed</p>
+                        <p class="text-sm font-semibold text-fg">Reminder: 2 documents still needed</p>
                         <p class="text-xs text-gray-500">To Rohan Gupta · from Northwind Advisory</p>
                     </div>
                 </div>

@@ -10,6 +10,19 @@ import { reveal } from './Directives/reveal';
 
 const appName = import.meta.env.VITE_APP_NAME || 'RelayDeck';
 
+// Liquid glass: let the specular sheen follow the pointer over glass surfaces.
+document.addEventListener(
+    'pointermove',
+    (event) => {
+        const el = event.target.closest?.('.glass, .glass-strong, .glass-faint, .card-surface, .btn-outline');
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        el.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+        el.style.setProperty('--my', `${event.clientY - rect.top}px`);
+    },
+    { passive: true },
+);
+
 createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     resolve: (name) =>

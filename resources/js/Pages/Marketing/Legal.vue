@@ -34,13 +34,13 @@ const title = computed(() => titles[props.page]);
                     :key="key"
                     :href="`/${key}`"
                     class="rounded-full px-4 py-1.5 ring-1 ring-inset transition"
-                    :class="key === page ? 'bg-ink text-white ring-ink' : 'bg-white text-gray-600 ring-gray-200 hover:ring-ink'"
+                    :class="key === page ? 'bg-fg text-paper ring-fg' : 'bg-surface text-gray-600 ring-gray-200 hover:ring-fg'"
                 >
                     {{ label }}
                 </Link>
             </nav>
 
-            <div v-reveal="120" class="legal mt-10 rounded-3xl border border-gray-200 bg-white p-7 leading-relaxed text-gray-600 sm:p-10">
+            <div v-reveal="120" class="legal mt-10 glass rounded-3xl p-7 leading-relaxed text-gray-600 sm:p-10">
                 <!-- Terms -->
                 <template v-if="page === 'terms'">
                     <p>
@@ -223,7 +223,7 @@ const title = computed(() => titles[props.page]);
 
 <style scoped>
 .legal :deep(h2) {
-    @apply mb-3 mt-10 font-display text-3xl font-normal text-ink first:mt-0;
+    @apply mb-3 mt-10 font-display text-3xl font-normal text-fg first:mt-0;
 }
 
 .legal :deep(p) {
@@ -235,7 +235,7 @@ const title = computed(() => titles[props.page]);
 }
 
 .legal :deep(a) {
-    @apply font-medium text-ink underline decoration-indigo-300 underline-offset-4 hover:decoration-indigo-600;
+    @apply font-medium text-fg underline decoration-indigo-300 underline-offset-4 hover:decoration-indigo-600;
 }
 
 .legal :deep(strong) {

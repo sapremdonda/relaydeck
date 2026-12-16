@@ -116,14 +116,14 @@ const roles = [
 
                     <div v-reveal class="lg:col-span-3">
                         <p class="font-mono text-xs uppercase tracking-wider text-gray-500">
-                            Stage 0{{ index + 1 }} · <span class="text-ink">{{ step.stage }}</span> · baton: {{ step.who }}
+                            Stage 0{{ index + 1 }} · <span class="text-fg">{{ step.stage }}</span> · baton: {{ step.who }}
                         </p>
                         <h2 class="display mt-3 text-4xl sm:text-5xl">{{ step.title }}</h2>
                         <p class="mt-4 text-lg leading-relaxed text-gray-600">{{ step.text }}</p>
                     </div>
 
                     <div v-reveal="120" class="lg:col-span-2">
-                        <div class="rounded-2xl border border-gray-200 bg-white p-5 transition duration-500" :class="index === active ? 'shadow-[0_20px_40px_-24px_rgb(238_90_42/0.55)]' : ''">
+                        <div class="glass rounded-2xl p-5 transition duration-500" :class="index === active ? 'shadow-[0_20px_40px_-24px_rgb(238_90_42/0.55)]' : ''">
                             <p class="eyebrow text-gray-400">RelayDeck does</p>
                             <ul class="mt-3 space-y-2">
                                 <li v-for="item in step.auto" :key="item" class="flex gap-2.5 text-sm text-gray-700">
@@ -140,9 +140,9 @@ const roles = [
         <section class="mx-auto mt-32 max-w-6xl px-5 sm:px-6">
             <h2 v-reveal class="display text-5xl sm:text-6xl">Who does <span class="italic text-indigo-600">what.</span></h2>
             <div class="mt-12 grid gap-5 md:grid-cols-3">
-                <div v-for="(role, index) in roles" :key="role.who" v-reveal="index * 100" class="card-surface p-8" :class="role.who === 'RelayDeck' ? '!border-ink bg-ink text-white' : ''">
-                    <p class="font-display text-4xl" :class="role.who === 'RelayDeck' ? 'text-indigo-400' : 'text-ink'">{{ role.who }}</p>
-                    <p class="mt-4 leading-relaxed" :class="role.who === 'RelayDeck' ? 'text-gray-300' : 'text-gray-600'">{{ role.does }}</p>
+                <div v-for="(role, index) in roles" :key="role.who" v-reveal="index * 100" class="rounded-2xl p-8" :class="role.who === 'RelayDeck' ? 'bg-ink text-white ring-1 ring-transparent dark:ring-white/10' : 'card-surface'">
+                    <p class="font-display text-4xl" :class="role.who === 'RelayDeck' ? 'text-indigo-400' : 'text-fg'">{{ role.who }}</p>
+                    <p class="mt-4 leading-relaxed" :class="role.who === 'RelayDeck' ? 'text-[#D5CBBC]' : 'text-gray-600'">{{ role.does }}</p>
                 </div>
             </div>
         </section>

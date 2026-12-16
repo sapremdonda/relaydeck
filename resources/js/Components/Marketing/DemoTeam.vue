@@ -17,11 +17,11 @@ const visible = computed(() => EVENTS.slice(0, step.value + 1).reverse());
 </script>
 
 <template>
-    <div ref="root" class="mx-auto w-full max-w-sm rounded-2xl border border-gray-200 bg-white p-5">
+    <div ref="root" class="mx-auto w-full max-w-sm glass rounded-2xl p-5">
         <div class="flex items-center justify-between">
             <p class="eyebrow text-gray-400">Activity</p>
             <div class="flex -space-x-2">
-                <span v-for="(c, i) in ['bg-accent', 'bg-sky-500', 'bg-ink']" :key="i" class="h-7 w-7 rounded-full border-2 border-white" :class="c" />
+                <span v-for="(c, i) in ['bg-accent', 'bg-sky-500', 'bg-ink']" :key="i" class="h-7 w-7 rounded-full border-2 border-surface" :class="c" />
             </div>
         </div>
         <TransitionGroup tag="ul" class="mt-4 space-y-2.5" move-class="transition duration-300" enter-active-class="transition duration-300 ease-out" enter-from-class="-translate-y-2 opacity-0">

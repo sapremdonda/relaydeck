@@ -9,22 +9,22 @@ const { step } = useLoop(4, { interval: 1700, el: root });
 
 <template>
     <div ref="root" class="mx-auto grid w-full max-w-md grid-cols-2 gap-3">
-        <div class="rounded-2xl bg-gray-100 p-3">
+        <div class="glass-faint rounded-2xl p-3">
             <p class="font-mono text-[10px] uppercase tracking-wider text-gray-500">Docs pending</p>
             <div
                 v-if="step < 3"
-                class="mt-3 rounded-xl border bg-white p-3 transition-all duration-300"
+                class="mt-3 rounded-xl border bg-surface p-3 transition-all duration-300"
                 :class="[step === 1 ? 'translate-x-3 rotate-2 border-rose-300' : 'border-gray-200', step === 2 ? 'border-emerald-300' : '']"
             >
-                <p class="text-sm font-semibold text-ink">Fatima Sheikh</p>
+                <p class="text-sm font-semibold text-fg">Fatima Sheikh</p>
                 <p class="mt-1 text-xs" :class="step === 2 ? 'text-emerald-600' : 'text-gray-500'">{{ step === 2 ? '3 of 3 uploaded' : '2 of 3 uploaded' }}</p>
             </div>
         </div>
-        <div class="relative rounded-2xl bg-gray-100 p-3">
+        <div class="glass-faint relative rounded-2xl p-3">
             <p class="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-gray-500">🔒 Under review</p>
             <Transition enter-active-class="transition duration-500 ease-out" enter-from-class="-translate-x-6 opacity-0">
-                <div v-if="step === 3" class="mt-3 rounded-xl border-2 border-accent bg-white p-3">
-                    <p class="text-sm font-semibold text-ink">Fatima Sheikh</p>
+                <div v-if="step === 3" class="mt-3 rounded-xl border-2 border-accent bg-surface p-3">
+                    <p class="text-sm font-semibold text-fg">Fatima Sheikh</p>
                     <p class="mt-1 text-xs text-gray-500">Moved by itself</p>
                 </div>
             </Transition>

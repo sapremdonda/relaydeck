@@ -56,7 +56,7 @@ const highlights = [
             <div class="mx-auto max-w-6xl px-5 pb-16 pt-14 sm:px-6 sm:pt-20">
                 <div class="grid items-end gap-8 lg:grid-cols-12">
                     <div class="lg:col-span-8">
-                        <p v-reveal class="eyebrow inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-gray-500">
+                        <p v-reveal class="eyebrow inline-flex items-center gap-2 glass rounded-full px-3 py-1.5 text-gray-500">
                             <span class="h-1.5 w-1.5 rounded-full bg-accent" />
                             For agencies, CAs &amp; consultants
                         </p>
@@ -88,7 +88,7 @@ const highlights = [
         </section>
 
         <!-- Ticker -->
-        <section class="border-y border-gray-200 bg-white py-6" aria-label="Documents RelayDeck collects">
+        <section class="glass !rounded-none py-6" aria-label="Documents RelayDeck collects">
             <p class="eyebrow mb-4 text-center text-gray-400">Collect anything your onboarding needs</p>
             <Marquee :items="documents" />
         </section>
@@ -99,7 +99,7 @@ const highlights = [
                 <h2 v-reveal class="display max-w-2xl text-5xl sm:text-6xl">
                     Built for the busiest week of every engagement: <span class="italic text-indigo-600">the first one.</span>
                 </h2>
-                <Link v-reveal="100" href="/features" class="group text-sm font-semibold text-ink">
+                <Link v-reveal="100" href="/features" class="group text-sm font-semibold text-fg">
                     <span class="link-underline">Explore every feature</span> <span class="arrow">→</span>
                 </Link>
             </div>
@@ -111,12 +111,12 @@ const highlights = [
                     v-reveal="index * 110"
                     class="card-surface flex flex-col overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgb(23_19_15/0.35)]"
                 >
-                    <div class="flex min-h-[19rem] items-center justify-center bg-gray-100/70 p-6">
+                    <div class="flex min-h-[19rem] items-center justify-center border-b border-gray-200/50 p-6">
                         <component :is="item.demo" />
                     </div>
                     <div class="flex-1 p-7">
                         <p class="font-mono text-xs text-indigo-600">{{ item.n }}</p>
-                        <h3 class="mt-2 text-xl font-semibold tracking-tight text-ink">{{ item.title }}</h3>
+                        <h3 class="mt-2 text-xl font-semibold tracking-tight text-fg">{{ item.title }}</h3>
                         <p class="mt-2 leading-relaxed text-gray-500">{{ item.text }}</p>
                     </div>
                 </article>
@@ -125,11 +125,11 @@ const highlights = [
 
         <!-- Five stages -->
         <section class="mx-auto mt-28 max-w-6xl px-5 sm:px-6">
-            <div class="grid gap-12 rounded-3xl bg-ink p-8 text-white sm:p-14 lg:grid-cols-2">
+            <div class="grid gap-12 rounded-3xl bg-ink p-8 text-white ring-1 ring-transparent sm:p-14 lg:grid-cols-2 dark:ring-white/10">
                 <div v-reveal>
                     <p class="eyebrow text-indigo-300">The relay</p>
                     <h2 class="mt-4 font-display text-5xl leading-[0.95] sm:text-6xl">Five stages.<br /><span class="italic text-indigo-400">One direction.</span></h2>
-                    <p class="mt-6 max-w-md leading-relaxed text-gray-400">
+                    <p class="mt-6 max-w-md leading-relaxed text-[#A39887]">
                         Every client follows the same strict path, so nothing is skipped and nobody wonders who has the baton.
                     </p>
                     <Link href="/how-it-works" class="btn mt-8 border border-white/20 text-white hover:-translate-y-0.5 hover:bg-white/10">
@@ -144,10 +144,10 @@ const highlights = [
                         class="group flex items-center justify-between rounded-2xl border border-white/10 px-5 py-4 transition hover:border-indigo-400/60 hover:bg-white/[0.03]"
                     >
                         <span class="flex items-center gap-4">
-                            <span class="font-mono text-xs text-gray-500">0{{ index + 1 }}</span>
+                            <span class="font-mono text-xs text-[#8C8172]">0{{ index + 1 }}</span>
                             <span class="font-display text-3xl">{{ stage }}</span>
                         </span>
-                        <span class="text-gray-600 transition group-hover:translate-x-1 group-hover:text-indigo-400">→</span>
+                        <span class="text-[#6F6557] transition group-hover:translate-x-1 group-hover:text-indigo-400">→</span>
                     </li>
                 </ol>
             </div>
@@ -162,15 +162,15 @@ const highlights = [
                     <p class="mt-5 max-w-md text-lg leading-relaxed text-gray-600">
                         Unlimited clients and teammates for {{ plan.price }} a month. No per-seat maths, no feature tiers.
                     </p>
-                    <Link href="/pricing" class="group mt-6 inline-flex text-sm font-semibold text-ink">
+                    <Link href="/pricing" class="group mt-6 inline-flex text-sm font-semibold text-fg">
                         <span class="link-underline">See pricing</span>&nbsp;<span class="arrow">→</span>
                     </Link>
                 </div>
 
                 <!-- Price as a fanned "deck" -->
                 <div v-reveal="{ delay: 120, variant: 'scale' }" class="relative mx-auto h-72 w-full max-w-sm">
-                    <div class="absolute inset-0 rotate-[-8deg] rounded-3xl border border-gray-200 bg-white" />
-                    <div class="absolute inset-0 rotate-[-3deg] rounded-3xl border border-gray-200 bg-gray-100" />
+                    <div class="glass-faint absolute inset-0 rotate-[-8deg] rounded-3xl" />
+                    <div class="glass absolute inset-0 rotate-[-3deg] rounded-3xl" />
                     <div class="absolute inset-0 flex flex-col justify-between rounded-3xl bg-indigo-600 p-8 text-white shadow-[0_30px_60px_-30px_rgb(201_70_26/0.8)] transition duration-500 hover:rotate-2">
                         <p class="eyebrow text-white/70">{{ plan.name }}</p>
                         <div>

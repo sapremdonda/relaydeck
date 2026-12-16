@@ -28,7 +28,7 @@ const topics = [
     { value: 'other', label: 'Something else' },
 ];
 
-const field = 'mt-2 block w-full rounded-xl border-gray-300 bg-white px-4 py-3 text-ink shadow-sm transition placeholder:text-gray-400 focus:border-ink focus:ring-0';
+const field = 'mt-2 block w-full rounded-xl border-gray-300 bg-surface px-4 py-3 text-fg shadow-sm transition placeholder:text-gray-400 focus:border-fg focus:ring-0';
 </script>
 
 <template>
@@ -48,7 +48,7 @@ const field = 'mt-2 block w-full rounded-xl border-gray-300 bg-white px-4 py-3 t
             <aside v-reveal="{ variant: 'left' }" class="space-y-8 lg:col-span-2">
                 <div>
                     <p class="eyebrow text-gray-400">E-mail</p>
-                    <a :href="`mailto:${operator.email}`" class="link-underline mt-2 inline-block break-all font-display text-3xl text-ink">{{ operator.email }}</a>
+                    <a :href="`mailto:${operator.email}`" class="link-underline mt-2 inline-block break-all font-display text-3xl text-fg">{{ operator.email }}</a>
                 </div>
                 <div>
                     <p class="eyebrow text-gray-400">Response time</p>
@@ -59,7 +59,7 @@ const field = 'mt-2 block w-full rounded-xl border-gray-300 bg-white px-4 py-3 t
                     <p class="mt-2 whitespace-pre-line text-gray-700">{{ operator.name }}<br />{{ operator.address }}</p>
                 </div>
                 <div class="rounded-2xl border border-dashed border-gray-300 p-5 text-sm text-gray-600">
-                    <strong class="text-ink">Already a customer?</strong> Include your workspace name, and the Razorpay payment ID for
+                    <strong class="text-fg">Already a customer?</strong> Include your workspace name, and the Razorpay payment ID for
                     anything about a charge.
                 </div>
             </aside>
@@ -79,7 +79,7 @@ const field = 'mt-2 block w-full rounded-xl border-gray-300 bg-white px-4 py-3 t
                                 v-for="topic in topics"
                                 :key="topic.value"
                                 class="cursor-pointer rounded-full border px-4 py-2 text-sm transition"
-                                :class="form.topic === topic.value ? 'border-ink bg-ink text-white' : 'border-gray-300 text-gray-600 hover:border-ink'"
+                                :class="form.topic === topic.value ? 'border-fg bg-fg text-paper' : 'border-gray-300 text-gray-600 hover:border-fg'"
                             >
                                 <input v-model="form.topic" type="radio" name="topic" :value="topic.value" class="sr-only" />
                                 {{ topic.label }}

@@ -51,6 +51,7 @@ Every stage transition, upload, approval, rejection, reminder and link e-mail is
 - **Teams:** invite colleagues by e-mail or shareable link, remove members, and transfer ownership. A workspace is never left without an owner.
 - **Subscriptions:** a free trial, then one monthly plan through Razorpay, with read-only mode when a plan lapses.
 - **Public website:** home, features, how it works, pricing and contact pages, with scroll animations and a live demo board, plus terms, privacy and refund policies.
+- **Light and dark themes** everywhere (website, app, client portal), following the device setting until someone picks one, with "liquid glass" surfaces over a softly drifting colour backdrop.
 
 ## Quick start
 

@@ -139,7 +139,7 @@ const ACTOR_DOT = { user: 'bg-indigo-500', client: 'bg-amber-500', system: 'bg-g
             leave-active-class="duration-150 ease-in"
             leave-to-class="opacity-0"
         >
-            <div v-if="open" class="fixed inset-0 z-40 bg-gray-900/30" @click="store.closeClient()" />
+            <div v-if="open" class="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px]" @click="store.closeClient()" />
         </Transition>
 
         <Transition
@@ -150,7 +150,7 @@ const ACTOR_DOT = { user: 'bg-indigo-500', client: 'bg-amber-500', system: 'bg-g
         >
             <aside
                 v-if="open"
-                class="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col bg-white shadow-2xl"
+                class="glass-strong fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col !rounded-none sm:!rounded-l-3xl"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="drawer-title"
@@ -210,8 +210,8 @@ const ACTOR_DOT = { user: 'bg-indigo-500', client: 'bg-amber-500', system: 'bg-g
                                 type="button"
                                 class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold shadow-sm ring-1 ring-inset disabled:cursor-not-allowed disabled:opacity-50"
                                 :class="t.forward
-                                    ? (t.blockers.length ? 'bg-white text-gray-700 ring-gray-300 hover:bg-gray-50' : 'bg-indigo-600 text-white ring-indigo-600 hover:bg-indigo-500')
-                                    : 'bg-white text-gray-700 ring-gray-300 hover:bg-gray-50'"
+                                    ? (t.blockers.length ? 'bg-surface text-gray-700 ring-gray-300 hover:bg-gray-50' : 'bg-indigo-600 text-white ring-indigo-600 hover:bg-indigo-500')
+                                    : 'bg-surface text-gray-700 ring-gray-300 hover:bg-gray-50'"
                                 :disabled="store.isPending(client.id)"
                                 :title="t.blockers.length ? `Blocked by: ${t.blockers.map((b) => b.title).join(', ')}` : ''"
                                 @click="emit('request-move', { id: client.id, to: t.to })"
@@ -303,14 +303,14 @@ const ACTOR_DOT = { user: 'bg-indigo-500', client: 'bg-amber-500', system: 'bg-g
                                     <button
                                         v-if="['uploaded', 'approved'].includes(item.status) && rejecting !== item.id"
                                         type="button"
-                                        class="rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-rose-700 ring-1 ring-inset ring-rose-200 hover:bg-rose-50"
+                                        class="rounded-md bg-surface px-2.5 py-1 text-xs font-semibold text-rose-700 ring-1 ring-inset ring-rose-200 hover:bg-rose-50"
                                         @click="startReject(item)"
                                     >
                                         Reject
                                     </button>
                                     <label
                                         v-if="item.status !== 'approved'"
-                                        class="cursor-pointer rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50"
+                                        class="cursor-pointer rounded-md bg-surface px-2.5 py-1 text-xs font-semibold text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50"
                                         :class="{ 'pointer-events-none opacity-60': uploadingItem !== null }"
                                         :title="'Attach a file you received from the client another way (e-mail, WhatsApp, in person)'"
                                     >
@@ -378,7 +378,7 @@ const ACTOR_DOT = { user: 'bg-indigo-500', client: 'bg-amber-500', system: 'bg-g
                         <section v-else-if="tab === 'activity'">
                             <ol class="relative space-y-4 border-l border-gray-200 pl-5">
                                 <li v-for="entry in client.activity" :key="entry.id" class="relative">
-                                    <span class="absolute -left-[25px] top-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-white" :class="ACTOR_DOT[entry.actor_type]" />
+                                    <span class="absolute -left-[25px] top-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-surface" :class="ACTOR_DOT[entry.actor_type]" />
                                     <p class="text-sm text-gray-800">{{ entry.description }}</p>
                                     <p class="text-[11px] text-gray-400" :title="formatDate(entry.created_at)">
                                         {{ timeAgo(entry.created_at) }} · {{ entry.actor_type }}
@@ -448,7 +448,7 @@ const ACTOR_DOT = { user: 'bg-indigo-500', client: 'bg-amber-500', system: 'bg-g
                                 <h3 class="text-xs font-semibold uppercase tracking-wide text-gray-500">Client portal link</h3>
                                 <div class="mt-2 flex gap-2">
                                     <input :value="client.portal.url" readonly class="block w-full truncate rounded-md border-gray-300 bg-gray-50 text-xs text-gray-600" @focus="$event.target.select()" />
-                                    <button type="button" class="shrink-0 rounded-md bg-white px-3 text-xs font-semibold text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50" @click="copyPortalLink">
+                                    <button type="button" class="shrink-0 rounded-md bg-surface px-3 text-xs font-semibold text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50" @click="copyPortalLink">
                                         {{ copied ? 'Copied' : 'Copy' }}
                                     </button>
                                 </div>
@@ -456,7 +456,7 @@ const ACTOR_DOT = { user: 'bg-indigo-500', client: 'bg-amber-500', system: 'bg-g
                                     {{ client.portal.expired ? 'Expired' : 'Valid until' }} {{ formatDate(client.portal.expires_at) }}
                                 </p>
                                 <div v-if="client.checklist_open && !store.readOnly" class="mt-3 flex gap-2">
-                                    <button type="button" class="rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50" @click="store.resendPortalLink(false)">
+                                    <button type="button" class="rounded-md bg-surface px-3 py-1.5 text-xs font-semibold text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50" @click="store.resendPortalLink(false)">
                                         Re-send link
                                     </button>
                                     <button type="button" class="rounded-md px-3 py-1.5 text-xs font-medium text-gray-500 hover:text-rose-600" @click="rotateLink">

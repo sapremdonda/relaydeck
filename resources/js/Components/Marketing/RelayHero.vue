@@ -42,7 +42,7 @@ watch(step, (next, prev) => {
 <template>
     <div ref="root" class="relative">
         <!-- Desktop / tablet: horizontal board -->
-        <div class="relative hidden overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_40px_80px_-40px_rgb(23_19_15/0.35)] md:block">
+        <div class="glass relative hidden overflow-hidden rounded-3xl md:block">
             <div class="flex items-center justify-between border-b border-gray-100 px-5 py-3">
                 <span class="eyebrow text-gray-400">Northwind Advisory / Onboarding</span>
                 <span class="flex items-center gap-2 font-mono text-[11px] text-gray-500">
@@ -52,13 +52,13 @@ watch(step, (next, prev) => {
             </div>
 
             <div class="relative grid grid-cols-5 gap-3 p-4">
-                <div v-for="(stage, index) in STAGES" :key="stage.key" class="min-h-[15rem] rounded-xl bg-gray-50 p-2.5" :class="index === step ? 'bg-indigo-50/70' : ''" style="transition: background-color 0.5s">
+                <div v-for="(stage, index) in STAGES" :key="stage.key" class="min-h-[15rem] rounded-xl bg-gray-100/60 p-2.5" :class="index === step ? 'bg-indigo-50/70' : ''" style="transition: background-color 0.5s">
                     <div class="flex items-center gap-1.5 px-1 pb-2.5">
                         <span class="h-1.5 w-1.5 rounded-full" :class="stage.dot" />
                         <span class="font-mono text-[10px] uppercase tracking-wider text-gray-500">{{ stage.label }}</span>
                     </div>
-                    <div class="rounded-lg border border-gray-200 bg-white p-2.5 opacity-70">
-                        <p class="truncate text-[12px] font-semibold text-ink">{{ OTHERS[index].name }}</p>
+                    <div class="rounded-lg border border-gray-200/70 bg-surface/80 p-2.5 opacity-80">
+                        <p class="truncate text-[12px] font-semibold text-fg">{{ OTHERS[index].name }}</p>
                         <p class="truncate text-[10px] text-gray-400">{{ OTHERS[index].firm }}</p>
                         <div class="mt-2 h-1 rounded-full bg-gray-100"><div class="h-full rounded-full bg-gray-300" :style="{ width: `${OTHERS[index].pct || 6}%` }" /></div>
                     </div>
@@ -70,8 +70,8 @@ watch(step, (next, prev) => {
                     :class="instant ? 'opacity-0' : 'opacity-100 transition-[left,opacity] duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)]'"
                     :style="{ left: `calc(1rem + ${step} * ((100% - 2rem - 3rem) / 5 + 0.75rem) + 0.625rem)`, width: 'calc((100% - 2rem - 3rem) / 5 - 1.25rem)' }"
                 >
-                    <div :key="step" class="rounded-lg border-2 border-accent bg-white p-2.5 shadow-[0_14px_30px_-12px_rgb(238_90_42/0.55)] animate-settle">
-                        <p class="truncate text-[12px] font-semibold text-ink">Sneha Iyer</p>
+                    <div :key="step" class="rounded-lg border-2 border-accent bg-surface p-2.5 shadow-[0_14px_30px_-12px_rgb(238_90_42/0.55)] animate-settle">
+                        <p class="truncate text-[12px] font-semibold text-fg">Sneha Iyer</p>
                         <p class="truncate text-[10px] text-gray-400">Iyer &amp; Sons</p>
                         <div class="mt-2 h-1 rounded-full bg-gray-100">
                             <div class="h-full rounded-full transition-all duration-700" :class="frame.bar" :style="{ width: `${frame.pct || 6}%` }" />
@@ -103,7 +103,7 @@ watch(step, (next, prev) => {
             <li
                 v-for="(stage, index) in STAGES"
                 :key="stage.key"
-                class="rounded-xl border bg-white px-4 py-3 transition-all duration-500"
+                class="rounded-xl border bg-surface px-4 py-3 transition-all duration-500"
                 :class="index === step ? 'border-accent shadow-[0_14px_30px_-16px_rgb(238_90_42/0.6)]' : 'border-gray-200 opacity-60'"
             >
                 <div class="flex items-center justify-between">
@@ -115,7 +115,7 @@ watch(step, (next, prev) => {
                 </div>
                 <Transition enter-active-class="transition duration-300" enter-from-class="opacity-0 -translate-y-1">
                     <div v-if="index === step" class="mt-2.5">
-                        <p class="text-sm font-semibold text-ink">Sneha Iyer · <span class="font-normal text-gray-500">Iyer &amp; Sons</span></p>
+                        <p class="text-sm font-semibold text-fg">Sneha Iyer · <span class="font-normal text-gray-500">Iyer &amp; Sons</span></p>
                         <div class="mt-2 h-1.5 rounded-full bg-gray-100"><div class="h-full rounded-full transition-all duration-700" :class="frame.bar" :style="{ width: `${frame.pct || 6}%` }" /></div>
                         <p class="mt-2 text-xs text-gray-500"><span class="text-accent">{{ frame.icon }}</span> {{ frame.toast }}</p>
                     </div>

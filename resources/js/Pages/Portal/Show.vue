@@ -2,6 +2,8 @@
 import { computed, reactive, ref, watch } from 'vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
 import ApplicationLogo from '@/Components/ApplicationLogo.vue';
+import AmbientBackdrop from '@/Components/AmbientBackdrop.vue';
+import ThemeToggle from '@/Components/ThemeToggle.vue';
 import { ITEM_STATUS, fileSize, timeAgo } from '@/Support/format';
 
 const props = defineProps({
@@ -125,14 +127,16 @@ function actionLabel(item) {
         <meta name="referrer" content="same-origin" />
     </Head>
 
-    <div class="min-h-screen bg-gray-50">
-        <header class="border-b border-gray-200 bg-white">
+    <div class="relative isolate min-h-screen">
+        <AmbientBackdrop />
+        <header class="glass sticky top-0 z-20 !rounded-none">
             <div class="mx-auto flex max-w-2xl items-center gap-3 px-4 py-4">
                 <ApplicationLogo class="h-8 w-8 fill-current text-indigo-600" />
                 <div class="min-w-0">
                     <p class="truncate text-sm font-semibold text-gray-900">{{ workspace.name }}</p>
                     <p class="truncate text-xs text-gray-500">Secure document portal<span v-if="client.company_name"> · {{ client.company_name }}</span></p>
                 </div>
+                <ThemeToggle class="ms-auto" />
             </div>
         </header>
 
@@ -155,8 +159,8 @@ function actionLabel(item) {
             </Transition>
 
             <!-- Summary -->
-            <section class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-200 sm:p-6">
-                <h1 class="font-display text-4xl leading-tight text-ink sm:text-5xl">{{ headline.title }}</h1>
+            <section class="glass rounded-3xl p-5 sm:p-6">
+                <h1 class="font-display text-4xl leading-tight text-fg sm:text-5xl">{{ headline.title }}</h1>
                 <p class="mt-1 text-sm text-gray-600">{{ headline.body }}</p>
 
                 <div v-if="progress.required_total" class="mt-5">
@@ -179,7 +183,7 @@ function actionLabel(item) {
                 <li
                     v-for="item in items"
                     :key="item.id"
-                    class="rounded-2xl bg-white p-5 shadow-sm ring-1 transition"
+                    class="glass rounded-3xl p-5 ring-1 transition"
                     :class="[
                         item.status === 'rejected' ? 'ring-rose-300' : 'ring-gray-200',
                         dragOver === item.id ? 'ring-2 ring-indigo-400' : '',

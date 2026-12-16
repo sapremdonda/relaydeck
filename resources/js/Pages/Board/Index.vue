@@ -217,7 +217,7 @@ const COLUMN_RING = {
 const TOAST_CLASSES = {
     success: 'bg-emerald-600',
     error: 'bg-rose-600',
-    info: 'bg-gray-900',
+    info: 'bg-ink',
 };
 </script>
 
@@ -250,7 +250,7 @@ const TOAST_CLASSES = {
 
         <div class="mx-auto max-w-screen-2xl px-4 py-6 sm:px-6 lg:px-8">
             <!-- First run -->
-            <section v-if="!hasClients" class="mb-6 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-gray-200 sm:p-8">
+            <section v-if="!hasClients" class="glass mb-6 rounded-3xl p-6 sm:p-8">
                 <h2 class="text-lg font-semibold text-gray-900">Welcome to RelayDeck 👋</h2>
                 <p class="mt-1 max-w-2xl text-sm text-gray-600">
                     Add a client and they'll get a private link to upload the documents you need. No account or password required on their side.
@@ -306,7 +306,7 @@ const TOAST_CLASSES = {
                 <section
                     v-for="stage in store.stages"
                     :key="stage.value"
-                    class="flex w-72 shrink-0 snap-start flex-col rounded-xl bg-gray-50 transition xl:w-auto xl:min-w-[15rem] xl:flex-1"
+                    class="glass-faint flex w-72 shrink-0 snap-start flex-col rounded-2xl transition xl:w-auto xl:min-w-[15rem] xl:flex-1"
 :class="[COLUMN_RING[columnState(stage.value)], dropTarget?.stage === stage.value ? '!bg-indigo-50 ring-indigo-500' : '']"
                     :aria-label="`${stage.label} column`"
                     :data-stage="stage.value"
@@ -315,7 +315,7 @@ const TOAST_CLASSES = {
                         <div class="flex items-center gap-2">
                             <span class="h-2.5 w-2.5 rounded-full" :class="STAGE_ACCENT[stage.value]" />
                             <h2 class="text-sm font-semibold text-gray-800">{{ stage.label }}</h2>
-                            <span class="rounded-full bg-white px-2 text-xs font-medium text-gray-500 ring-1 ring-gray-200">
+                            <span class="rounded-full bg-surface px-2 text-xs font-medium text-gray-500 ring-1 ring-gray-200">
                                 {{ store.countIn(stage.value) }}
                             </span>
                         </div>

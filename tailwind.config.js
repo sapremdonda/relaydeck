@@ -3,6 +3,8 @@ import forms from '@tailwindcss/forms';
 
 /** @type {import('tailwindcss').Config} */
 export default {
+    darkMode: 'class',
+
     content: [
         './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
         './storage/framework/views/*.php',
@@ -21,11 +23,14 @@ export default {
             // RelayDeck palette: warm paper, near-black ink and one vermilion
             // accent (the baton). `indigo` is remapped to the accent and `gray`
             // to warm neutrals, so every screen in the app follows the brand.
+            // Neutrals, surfaces and accent tints are CSS variables (see
+            // resources/css/app.css) so the whole UI flips for dark mode
+            // without a `dark:` variant on every class.
             colors: {
                 indigo: {
-                    50: '#FFF3EE',
-                    100: '#FFE4D8',
-                    200: '#FEC6AE',
+                    50: 'rgb(var(--accent-50) / <alpha-value>)',
+                    100: 'rgb(var(--accent-100) / <alpha-value>)',
+                    200: 'rgb(var(--accent-200) / <alpha-value>)',
                     300: '#FB9E7A',
                     400: '#F6774A',
                     500: '#EE5A2A',
@@ -36,20 +41,24 @@ export default {
                     950: '#3A1207',
                 },
                 gray: {
-                    50: '#FBF8F3',
-                    100: '#F4EFE7',
-                    200: '#E8E1D6',
-                    300: '#D5CBBC',
-                    400: '#A39887',
-                    500: '#6F6557',
-                    600: '#575045',
-                    700: '#403A33',
-                    800: '#2A2520',
-                    900: '#17130F',
-                    950: '#0D0B08',
+                    50: 'rgb(var(--gray-50) / <alpha-value>)',
+                    100: 'rgb(var(--gray-100) / <alpha-value>)',
+                    200: 'rgb(var(--gray-200) / <alpha-value>)',
+                    300: 'rgb(var(--gray-300) / <alpha-value>)',
+                    400: 'rgb(var(--gray-400) / <alpha-value>)',
+                    500: 'rgb(var(--gray-500) / <alpha-value>)',
+                    600: 'rgb(var(--gray-600) / <alpha-value>)',
+                    700: 'rgb(var(--gray-700) / <alpha-value>)',
+                    800: 'rgb(var(--gray-800) / <alpha-value>)',
+                    900: 'rgb(var(--gray-900) / <alpha-value>)',
+                    950: 'rgb(var(--gray-950) / <alpha-value>)',
                 },
+                // Page background, raised surfaces and primary text.
+                paper: 'rgb(var(--paper) / <alpha-value>)',
+                surface: 'rgb(var(--surface) / <alpha-value>)',
+                fg: 'rgb(var(--fg) / <alpha-value>)',
+                // Always-dark ink for dark panels and buttons, in both themes.
                 ink: '#17130F',
-                paper: '#FBF8F3',
                 accent: '#EE5A2A',
             },
             keyframes: {

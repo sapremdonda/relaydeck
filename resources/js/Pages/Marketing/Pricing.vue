@@ -51,25 +51,25 @@ const faqs = [
             <div class="grid gap-6 lg:grid-cols-5">
                 <!-- The card -->
                 <div v-reveal="{ variant: 'scale' }" class="relative lg:col-span-2">
-                    <div class="absolute inset-0 -rotate-3 rounded-3xl bg-gray-200" aria-hidden="true" />
-                    <div class="relative flex h-full flex-col rounded-3xl bg-ink p-8 text-white shadow-[0_40px_80px_-40px_rgb(23_19_15/0.7)] sm:p-10">
+                    <div class="glass-faint absolute inset-0 -rotate-3 rounded-3xl" aria-hidden="true" />
+                    <div class="relative flex h-full flex-col rounded-3xl bg-ink p-8 text-white ring-1 ring-transparent dark:ring-white/10 shadow-[0_40px_80px_-40px_rgb(23_19_15/0.7)] sm:p-10">
                         <div class="flex items-center justify-between">
-                            <p class="eyebrow text-gray-400">{{ plan.name }}</p>
+                            <p class="eyebrow text-[#A39887]">{{ plan.name }}</p>
                             <span class="rounded-full bg-indigo-600 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider">Everything</span>
                         </div>
                         <p class="mt-10 font-display text-8xl leading-none">{{ plan.price }}</p>
-                        <p class="mt-3 text-gray-400">per workspace, per month</p>
+                        <p class="mt-3 text-[#A39887]">per workspace, per month</p>
                         <div class="mt-auto pt-10">
                             <Link v-if="!page.props.auth.user" :href="route('register')" class="btn-primary w-full !py-4 !text-base">Start {{ plan.trial_days }}-day free trial <span class="arrow">→</span></Link>
                             <Link v-else :href="route('billing.show')" class="btn-primary w-full !py-4 !text-base">Go to billing <span class="arrow">→</span></Link>
-                            <p class="mt-4 text-center font-mono text-[11px] uppercase tracking-wider text-gray-500">No card · cancel any time</p>
+                            <p class="mt-4 text-center font-mono text-[11px] uppercase tracking-wider text-[#8C8172]">No card · cancel any time</p>
                         </div>
                     </div>
                 </div>
 
                 <!-- What's included -->
                 <div v-reveal="120" class="card-surface p-8 sm:p-10 lg:col-span-3">
-                    <h2 class="text-xl font-semibold text-ink">Everything is included</h2>
+                    <h2 class="text-xl font-semibold text-fg">Everything is included</h2>
                     <ul class="mt-6 grid gap-x-8 gap-y-3.5 sm:grid-cols-2">
                         <li v-for="(item, index) in included" :key="item" v-reveal="160 + index * 40" class="flex gap-3 text-gray-700">
                             <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-[11px] text-indigo-600">✓</span>
@@ -78,15 +78,15 @@ const faqs = [
                     </ul>
                     <div class="mt-10 grid gap-4 border-t border-gray-100 pt-8 sm:grid-cols-3">
                         <div>
-                            <p class="font-display text-4xl text-ink">∞</p>
+                            <p class="font-display text-4xl text-fg">∞</p>
                             <p class="mt-1 text-sm text-gray-500">clients &amp; teammates</p>
                         </div>
                         <div>
-                            <p class="font-display text-4xl text-ink">{{ plan.trial_days }}</p>
+                            <p class="font-display text-4xl text-fg">{{ plan.trial_days }}</p>
                             <p class="mt-1 text-sm text-gray-500">days to try it</p>
                         </div>
                         <div>
-                            <p class="font-display text-4xl text-ink">1</p>
+                            <p class="font-display text-4xl text-fg">1</p>
                             <p class="mt-1 text-sm text-gray-500">price, all features</p>
                         </div>
                     </div>
@@ -102,12 +102,12 @@ const faqs = [
                 <div v-reveal>
                     <h2 class="display text-5xl">Billing, <span class="italic text-indigo-600">plainly.</span></h2>
                     <p class="mt-4 text-gray-600">
-                        Still unsure? <Link href="/contact" class="font-semibold text-ink underline decoration-indigo-300 underline-offset-4 hover:decoration-indigo-600">Ask us anything</Link>.
+                        Still unsure? <Link href="/contact" class="font-semibold text-fg underline decoration-indigo-300 underline-offset-4 hover:decoration-indigo-600">Ask us anything</Link>.
                     </p>
                 </div>
                 <div class="divide-y divide-gray-200 border-y border-gray-200 lg:col-span-2">
                     <details v-for="(faq, index) in faqs" :key="faq.q" v-reveal="index * 50" class="group py-5">
-                        <summary class="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-medium text-ink">
+                        <summary class="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-medium text-fg">
                             {{ faq.q }}
                             <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-300 text-gray-500 transition duration-300 group-open:rotate-45 group-open:border-accent group-open:text-accent">+</span>
                         </summary>

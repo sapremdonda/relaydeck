@@ -92,7 +92,7 @@ function confirmTransfer() {
             </div>
 
             <!-- Invite -->
-            <section v-if="can.manage" class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
+            <section v-if="can.manage" class="glass rounded-2xl p-6">
                 <h2 class="text-base font-semibold text-gray-900">Invite a teammate</h2>
                 <p class="mt-1 text-sm text-gray-500">
                     They'll get an e-mail with a link to set their name and password. Teammates can add clients, review documents and move cards.
@@ -109,8 +109,8 @@ function confirmTransfer() {
                 <div v-if="flash.invite_url" class="mt-4 rounded-lg bg-indigo-50 p-3">
                     <p class="text-xs text-indigo-900">Prefer to send it yourself (e.g. on Slack)? This link works for 7 days:</p>
                     <div class="mt-2 flex gap-2">
-                        <input :value="flash.invite_url" readonly class="block w-full truncate rounded-md border-indigo-200 bg-white text-xs text-gray-700" @focus="$event.target.select()" />
-                        <button type="button" class="shrink-0 rounded-md bg-white px-3 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-200 hover:bg-indigo-100" @click="copyInvite">
+                        <input :value="flash.invite_url" readonly class="block w-full truncate rounded-md border-indigo-200 bg-surface text-xs text-gray-700" @focus="$event.target.select()" />
+                        <button type="button" class="shrink-0 rounded-md bg-surface px-3 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-200 hover:bg-indigo-100" @click="copyInvite">
                             {{ copied ? 'Copied' : 'Copy' }}
                         </button>
                     </div>
@@ -118,7 +118,7 @@ function confirmTransfer() {
             </section>
 
             <!-- Members -->
-            <section class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
+            <section class="overflow-hidden glass rounded-2xl">
                 <h2 class="border-b border-gray-100 px-6 py-4 text-base font-semibold text-gray-900">
                     Members <span class="ml-1 text-sm font-normal text-gray-400">{{ members.length }}</span>
                 </h2>
@@ -148,7 +148,7 @@ function confirmTransfer() {
             </section>
 
             <!-- Pending invitations -->
-            <section v-if="invitations.length" class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
+            <section v-if="invitations.length" class="overflow-hidden glass rounded-2xl">
                 <h2 class="border-b border-gray-100 px-6 py-4 text-base font-semibold text-gray-900">Pending invitations</h2>
                 <ul class="divide-y divide-gray-100">
                     <li v-for="invitation in invitations" :key="invitation.id" class="flex flex-wrap items-center gap-3 px-6 py-4">
@@ -169,7 +169,7 @@ function confirmTransfer() {
             </section>
 
             <!-- Workspace settings -->
-            <section v-if="can.manage" class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
+            <section v-if="can.manage" class="glass rounded-2xl p-6">
                 <h2 class="text-base font-semibold text-gray-900">Workspace name</h2>
                 <p class="mt-1 text-sm text-gray-500">Clients see this name on their portal and in every e-mail.</p>
                 <form class="mt-4 flex flex-col gap-3 sm:flex-row" @submit.prevent="rename">

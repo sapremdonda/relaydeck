@@ -127,11 +127,11 @@ const included = ['Unlimited clients', 'Unlimited teammates', 'Client portal & r
             </section>
 
             <!-- Plan -->
-            <section v-if="enabled" class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200">
+            <section v-if="enabled" class="overflow-hidden glass rounded-2xl">
                 <div class="flex flex-wrap items-end justify-between gap-6 p-6">
                     <div>
                         <p class="eyebrow text-indigo-600">{{ plan.name }}</p>
-                        <p class="mt-2 font-display text-5xl text-ink">
+                        <p class="mt-2 font-display text-5xl text-fg">
                             {{ plan.price }}<span class="text-base font-normal text-gray-500"> / month</span>
                         </p>
                         <ul class="mt-4 grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm text-gray-600">
@@ -175,7 +175,7 @@ const included = ['Unlimited clients', 'Unlimited teammates', 'Client portal & r
             </section>
 
             <!-- Payment history -->
-            <section v-if="enabled" class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200">
+            <section v-if="enabled" class="overflow-hidden glass rounded-2xl">
                 <h2 class="border-b border-gray-100 px-6 py-4 text-base font-semibold text-gray-900">Payment history</h2>
                 <table v-if="payments.length" class="w-full text-left text-sm">
                     <thead class="text-xs uppercase tracking-wide text-gray-500">

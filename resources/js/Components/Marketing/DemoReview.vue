@@ -8,7 +8,7 @@ const { step } = useLoop(4, { interval: 1600, el: root });
 
 <template>
     <div ref="root" class="mx-auto w-full max-w-sm">
-        <div class="relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-5">
+        <div class="relative overflow-hidden glass rounded-2xl p-5">
             <div class="flex items-start gap-4">
                 <div class="flex h-24 w-20 shrink-0 flex-col gap-1.5 rounded-lg bg-gray-100 p-2.5">
                     <span class="h-1.5 w-full rounded bg-gray-300" /><span class="h-1.5 w-4/5 rounded bg-gray-300" />
@@ -16,7 +16,7 @@ const { step } = useLoop(4, { interval: 1600, el: root });
                     <span class="mt-auto h-4 w-8 rounded bg-indigo-200" />
                 </div>
                 <div class="min-w-0">
-                    <p class="text-sm font-semibold text-ink">Government ID</p>
+                    <p class="text-sm font-semibold text-fg">Government ID</p>
                     <p class="font-mono text-[11px] text-gray-400">aadhaar-front.jpg · 1.2 MB</p>
                     <div class="mt-3 flex gap-2">
                         <span class="rounded-lg px-2.5 py-1 text-xs font-semibold transition" :class="step === 1 ? 'bg-emerald-600 text-white ring-4 ring-emerald-100' : 'bg-emerald-50 text-emerald-700'">Approve</span>

@@ -45,13 +45,13 @@ const readyForReview = computed(
         tabindex="0"
         role="button"
         :aria-label="`Open ${card.name}`"
-        style="touch-action: manipulation; -webkit-touch-callout: none" class="group select-none rounded-lg border bg-white p-3 shadow-sm transition hover:border-indigo-300 hover:shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        style="touch-action: manipulation; -webkit-touch-callout: none" class="glass group select-none rounded-xl border border-transparent p-3 transition hover:-translate-y-0.5 hover:border-indigo-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
         :class="[
             readOnly ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing',
             dragging ? 'scale-[0.98] border-dashed opacity-40' : '',
             lifting ? 'scale-[1.03] shadow-lg duration-200' : '',
             landed ? 'animate-settle' : '',
-            pending ? 'animate-pulse border-indigo-300' : 'border-gray-200',
+            pending ? 'animate-pulse !border-indigo-300' : '',
         ]"
         @click="$emit('open', card.id)"
         @keydown.enter.prevent="$emit('open', card.id)"

@@ -3,6 +3,19 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#FBF8F3">
+
+        <!-- Apply the saved (or system) theme before first paint to avoid a flash. -->
+        <script>
+            (function () {
+                try {
+                    var saved = localStorage.getItem('theme');
+                    var dark = saved === 'dark' || (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                    document.documentElement.classList.toggle('dark', dark);
+                    document.querySelector('meta[name=theme-color]').setAttribute('content', dark ? '#12100E' : '#FBF8F3');
+                } catch (e) {}
+            })();
+        </script>
 
         <title inertia>{{ config('app.name', 'Laravel') }}</title>
 

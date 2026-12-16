@@ -2,46 +2,267 @@
 @tailwind components;
 @tailwind utilities;
 
+/* -------------------------------------------------------------------------
+ | Theme tokens (RGB triplets so Tailwind opacity modifiers keep working)
+ * ---------------------------------------------------------------------- */
+
 @layer base {
+    :root {
+        --paper: 251 248 243;
+        --surface: 255 255 255;
+        --fg: 23 19 15;
+
+        --gray-50: 251 248 243;
+        --gray-100: 244 239 231;
+        --gray-200: 232 225 214;
+        --gray-300: 213 203 188;
+        --gray-400: 163 152 135;
+        --gray-500: 111 101 87;
+        --gray-600: 87 80 69;
+        --gray-700: 64 58 51;
+        --gray-800: 42 37 32;
+        --gray-900: 23 19 15;
+        --gray-950: 13 11 8;
+
+        --accent-50: 255 243 238;
+        --accent-100: 255 228 216;
+        --accent-200: 254 198 174;
+
+        /* Liquid glass */
+        --glass-tint: 255 255 255;
+        --glass-alpha: 0.62;
+        --glass-edge: 255 255 255;
+        --glass-edge-alpha: 0.7;
+        --glass-shadow: 23 19 15;
+        --glass-sheen: 0.55;
+
+        --dots: 23 19 15;
+        color-scheme: light;
+    }
+
+    .dark {
+        --paper: 18 16 14;
+        --surface: 30 27 24;
+        --fg: 246 242 235;
+
+        --gray-50: 18 16 14;
+        --gray-100: 30 27 24;
+        --gray-200: 50 45 40;
+        --gray-300: 72 65 58;
+        --gray-400: 125 115 103;
+        --gray-500: 170 160 147;
+        --gray-600: 198 189 176;
+        --gray-700: 222 214 203;
+        --gray-800: 236 230 221;
+        --gray-900: 246 242 235;
+        --gray-950: 251 248 243;
+
+        --accent-50: 52 25 15;
+        --accent-100: 70 31 16;
+        --accent-200: 104 42 20;
+
+        --glass-tint: 44 40 36;
+        --glass-alpha: 0.55;
+        --glass-edge: 255 255 255;
+        --glass-edge-alpha: 0.14;
+        --glass-shadow: 0 0 0;
+        --glass-sheen: 0.16;
+
+        --dots: 255 255 255;
+        color-scheme: dark;
+    }
+
     html {
         -webkit-tap-highlight-color: transparent;
     }
 
+    body {
+        @apply bg-paper text-gray-800;
+    }
+
     ::selection {
-        background: rgb(238 90 42 / 0.22);
+        background: rgb(238 90 42 / 0.25);
+    }
+
+    /* @tailwindcss/forms paints fields white; follow the theme instead. */
+    :is(input, select, textarea):not([type='checkbox'], [type='radio'], [type='range'], [type='file']) {
+        background-color: rgb(var(--surface));
+        color: rgb(var(--fg));
+    }
+
+    [type='checkbox'],
+    [type='radio'] {
+        background-color: rgb(var(--surface));
+    }
+
+    .dark ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+    }
+
+    .dark ::-webkit-scrollbar-thumb {
+        background: rgb(255 255 255 / 0.12);
+        border-radius: 999px;
     }
 }
 
+/* Status colours: soft tints instead of bright pastels in the dark. */
+.dark .bg-emerald-50 { background-color: rgb(16 185 129 / 0.13); }
+.dark .bg-rose-50 { background-color: rgb(244 63 94 / 0.13); }
+.dark .bg-rose-100 { background-color: rgb(244 63 94 / 0.2); }
+.dark .bg-amber-50 { background-color: rgb(245 158 11 / 0.13); }
+.dark .bg-amber-100 { background-color: rgb(245 158 11 / 0.2); }
+.dark .bg-sky-50 { background-color: rgb(14 165 233 / 0.13); }
+.dark .bg-sky-100 { background-color: rgb(14 165 233 / 0.2); }
+.dark :is(.text-emerald-600, .text-emerald-700, .text-emerald-800, .text-emerald-900) { color: rgb(110 231 183); }
+.dark :is(.text-rose-600, .text-rose-700, .text-rose-800, .text-rose-900) { color: rgb(253 164 175); }
+.dark :is(.text-amber-700, .text-amber-800, .text-amber-900) { color: rgb(252 211 77); }
+.dark :is(.text-sky-700, .text-sky-800, .text-sky-900) { color: rgb(125 211 252); }
+.dark :is(.text-indigo-600, .text-indigo-700) { color: rgb(246 136 96); }
+.dark :is(.text-indigo-800, .text-indigo-900) { color: rgb(253 196 172); }
+.dark .bg-amber-400.text-ink { color: #17130f; }
+
 @layer components {
-    /* Dotted paper texture behind public and auth pages. */
+    /* Dotted paper texture; transparent so the ambient glow shows through. */
     .bg-paper-dots {
-        background-color: #fbf8f3;
-        background-image: radial-gradient(rgb(23 19 15 / 0.09) 1px, transparent 1px);
+        background-image: radial-gradient(rgb(var(--dots) / 0.08) 1px, transparent 1px);
         background-size: 22px 22px;
     }
 
     .display {
-        @apply font-display font-normal leading-[0.95] tracking-[-0.02em] text-ink;
+        @apply font-display font-normal leading-[0.95] tracking-[-0.02em] text-fg;
     }
 
     .eyebrow {
         @apply font-mono text-[11px] font-medium uppercase tracking-[0.16em];
     }
 
+    /* ---------------------------------------------------------------------
+     | Liquid glass
+     |
+     | A translucent, blurred and saturated pane with a bright rim that
+     | catches light top-left and bottom-right, an inner highlight, and a
+     | soft specular sheen that follows the pointer (--mx / --my are set
+     | from app.js).
+     * ------------------------------------------------------------------ */
+    .glass {
+        position: relative;
+        isolation: isolate;
+        background:
+            linear-gradient(
+                160deg,
+                rgb(var(--glass-tint) / calc(var(--glass-alpha) + 0.12)),
+                rgb(var(--glass-tint) / calc(var(--glass-alpha) - 0.12))
+            );
+        -webkit-backdrop-filter: blur(22px) saturate(180%);
+        backdrop-filter: blur(22px) saturate(180%);
+        box-shadow:
+            inset 0 1px 0 0 rgb(var(--glass-edge) / calc(var(--glass-edge-alpha) + 0.1)),
+            inset 0 -1px 0 0 rgb(var(--glass-edge) / calc(var(--glass-edge-alpha) * 0.3)),
+            0 1px 2px rgb(var(--glass-shadow) / 0.05),
+            0 18px 40px -18px rgb(var(--glass-shadow) / 0.28);
+    }
+
+    /* Rim: a 1px gradient border drawn with a mask. */
+    .glass::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        padding: 1px;
+        border-radius: inherit;
+        pointer-events: none;
+        background: linear-gradient(
+            135deg,
+            rgb(var(--glass-edge) / var(--glass-edge-alpha)),
+            rgb(var(--glass-edge) / calc(var(--glass-edge-alpha) * 0.15)) 38%,
+            rgb(var(--glass-edge) / calc(var(--glass-edge-alpha) * 0.1)) 62%,
+            rgb(var(--glass-edge) / calc(var(--glass-edge-alpha) * 0.75))
+        );
+        -webkit-mask:
+            linear-gradient(#000 0 0) content-box,
+            linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+    }
+
+    /* Specular sheen. */
+    .glass::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        pointer-events: none;
+        background: radial-gradient(
+            420px circle at var(--mx, 18%) var(--my, -20%),
+            rgb(255 255 255 / var(--glass-sheen)),
+            transparent 55%
+        );
+        opacity: 0.55;
+        transition: opacity 0.4s ease;
+    }
+
+    .glass:hover::before {
+        opacity: 1;
+    }
+
+    /* Stronger, more opaque glass for large reading surfaces (drawer, modals). */
+    .glass-strong {
+        @apply glass;
+        --glass-alpha: 0.84;
+    }
+
+    .dark .glass-strong {
+        --glass-alpha: 0.8;
+    }
+
+    /* Faint glass for wells such as Kanban columns. */
+    .glass-faint {
+        @apply glass;
+        --glass-alpha: 0.32;
+        --glass-edge-alpha: 0.45;
+        box-shadow: inset 0 1px 0 0 rgb(var(--glass-edge) / 0.35);
+    }
+
+    .dark .glass-faint {
+        --glass-alpha: 0.28;
+        --glass-edge-alpha: 0.08;
+        box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.05);
+    }
+
+    .card-surface {
+        @apply glass rounded-2xl;
+    }
+
+    /* ---------------------------------------------------------------------
+     | Buttons
+     * ------------------------------------------------------------------ */
     .btn {
-        @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:cursor-not-allowed disabled:opacity-50;
+        @apply relative isolate inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl px-5 py-3 text-sm font-semibold transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:cursor-not-allowed disabled:opacity-50;
+    }
+
+    /* Glossy highlight across the top of solid buttons. */
+    .btn-gloss::before {
+        content: '';
+        position: absolute;
+        inset: 1px 1px 52% 1px;
+        z-index: -1;
+        border-radius: inherit;
+        background: linear-gradient(to bottom, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0));
+        pointer-events: none;
     }
 
     .btn-primary {
-        @apply btn bg-indigo-600 text-white shadow-[0_1px_0_rgb(255_255_255/0.25)_inset,0_8px_20px_-8px_rgb(201_70_26/0.7)] hover:-translate-y-0.5 hover:bg-indigo-700;
+        @apply btn btn-gloss bg-indigo-600 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_10px_24px_-10px_rgb(201_70_26/0.75)] hover:-translate-y-0.5 hover:bg-indigo-700;
     }
 
     .btn-ink {
-        @apply btn bg-ink text-white hover:-translate-y-0.5 hover:bg-gray-800;
+        @apply btn btn-gloss bg-ink text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] hover:-translate-y-0.5 hover:bg-black dark:bg-gray-900 dark:text-ink dark:hover:bg-white;
     }
 
     .btn-outline {
-        @apply btn border border-gray-300 bg-white text-ink hover:-translate-y-0.5 hover:border-ink;
+        @apply btn glass text-fg hover:-translate-y-0.5;
     }
 
     /* Arrow that nudges forward on hover: <span class="arrow">→</span> */
@@ -56,10 +277,6 @@
 
     .link-underline {
         @apply bg-gradient-to-r from-current to-current bg-[length:0%_1px] bg-left-bottom bg-no-repeat transition-[background-size] duration-300 hover:bg-[length:100%_1px];
-    }
-
-    .card-surface {
-        @apply rounded-2xl border border-gray-200 bg-white;
     }
 
     /* Scroll reveal (see resources/js/Directives/reveal.js). */
@@ -84,6 +301,81 @@
     .reveal-scale {
         transform: scale(0.96);
     }
+}
+
+/* -------------------------------------------------------------------------
+ | Ambient backdrop: slow-drifting colour fields behind every page, so the
+ | glass has something to refract.
+ * ---------------------------------------------------------------------- */
+.ambient {
+    position: fixed;
+    inset: 0;
+    z-index: -10;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.ambient span {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(70px);
+    opacity: 0.55;
+    will-change: transform;
+}
+
+.dark .ambient span {
+    opacity: 0.32;
+}
+
+.ambient span:nth-child(1) {
+    width: 46vmax;
+    height: 46vmax;
+    left: -12vmax;
+    top: -14vmax;
+    background: radial-gradient(circle at 30% 30%, #f6774a, transparent 65%);
+    animation: drift-a 26s ease-in-out infinite alternate;
+}
+
+.ambient span:nth-child(2) {
+    width: 40vmax;
+    height: 40vmax;
+    right: -14vmax;
+    top: 18vh;
+    background: radial-gradient(circle at 50% 50%, #f5b841, transparent 65%);
+    animation: drift-b 32s ease-in-out infinite alternate;
+}
+
+.ambient span:nth-child(3) {
+    width: 38vmax;
+    height: 38vmax;
+    left: 25vw;
+    bottom: -22vmax;
+    background: radial-gradient(circle at 50% 50%, #7aa7ff, transparent 65%);
+    opacity: 0.35;
+    animation: drift-c 38s ease-in-out infinite alternate;
+}
+
+.dark .ambient span:nth-child(3) {
+    opacity: 0.22;
+}
+
+@keyframes drift-a {
+    to { transform: translate(14vw, 10vh) scale(1.15); }
+}
+
+@keyframes drift-b {
+    to { transform: translate(-12vw, 14vh) scale(0.9); }
+}
+
+@keyframes drift-c {
+    to { transform: translate(-10vw, -12vh) scale(1.1); }
+}
+
+/* Theme switch: a circle of the new theme grows out of the toggle. */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {
