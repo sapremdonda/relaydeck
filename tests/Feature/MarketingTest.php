@@ -53,3 +53,18 @@ test('the contact honeypot stops bots', function () {
 
     Mail::assertNothingQueued();
 });
+
+test('every page links the favicon, touch icon and web manifest', function () {
+    $this->get('/')
+        ->assertSee('<link rel="icon" href="/favicon.svg" type="image/svg+xml">', false)
+        ->assertSee('<link rel="apple-touch-icon" href="/apple-touch-icon.png">', false)
+        ->assertSee('<link rel="manifest" href="/site.webmanifest">', false);
+
+    foreach (['favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'] as $file) {
+        expect(filesize(public_path($file)))->toBeGreaterThan(0);
+    }
+
+    $manifest = json_decode(file_get_contents(public_path('site.webmanifest')), true);
+    expect($manifest['name'])->toBe('RelayDeck')
+        ->and(collect($manifest['icons'])->pluck('src')->every(fn ($src) => is_file(public_path(ltrim($src, '/')))))->toBeTrue();
+});
