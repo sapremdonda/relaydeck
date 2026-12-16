@@ -3,41 +3,101 @@
 @tailwind utilities;
 
 @layer base {
-    h1,
-    h2,
-    h3 {
-        @apply font-display tracking-tight;
+    html {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    ::selection {
+        background: rgb(238 90 42 / 0.22);
     }
 }
 
 @layer components {
-    /* Faint grid + soft glow used behind marketing and auth pages. */
-    .bg-grid {
-        background-image:
-            radial-gradient(ellipse 60% 45% at 50% 30%, rgb(11 90 124 / 0.10), transparent 70%),
-            radial-gradient(ellipse 35% 30% at 72% 55%, rgb(214 167 53 / 0.10), transparent 70%),
-            linear-gradient(to right, rgb(6 34 45 / 0.045) 1px, transparent 1px),
-            linear-gradient(to bottom, rgb(6 34 45 / 0.045) 1px, transparent 1px);
-        background-size: auto, auto, 64px 64px, 64px 64px;
+    /* Dotted paper texture behind public and auth pages. */
+    .bg-paper-dots {
+        background-color: #fbf8f3;
+        background-image: radial-gradient(rgb(23 19 15 / 0.09) 1px, transparent 1px);
+        background-size: 22px 22px;
     }
 
-    .text-gradient {
-        @apply bg-gradient-to-r from-indigo-600 to-[#1A8FAE] bg-clip-text text-transparent;
-    }
-
-    .btn-primary {
-        @apply inline-flex items-center justify-center gap-2 rounded-full bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2;
-    }
-
-    .btn-ink {
-        @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2;
-    }
-
-    .btn-outline {
-        @apply inline-flex items-center justify-center gap-2 rounded-full border border-gray-300 bg-white/60 px-6 py-3 text-sm font-semibold text-gray-900 transition hover:border-gray-400 hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2;
+    .display {
+        @apply font-display font-normal leading-[0.95] tracking-[-0.02em] text-ink;
     }
 
     .eyebrow {
-        @apply text-xs font-semibold uppercase tracking-[0.18em];
+        @apply font-mono text-[11px] font-medium uppercase tracking-[0.16em];
+    }
+
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:cursor-not-allowed disabled:opacity-50;
+    }
+
+    .btn-primary {
+        @apply btn bg-indigo-600 text-white shadow-[0_1px_0_rgb(255_255_255/0.25)_inset,0_8px_20px_-8px_rgb(201_70_26/0.7)] hover:-translate-y-0.5 hover:bg-indigo-700;
+    }
+
+    .btn-ink {
+        @apply btn bg-ink text-white hover:-translate-y-0.5 hover:bg-gray-800;
+    }
+
+    .btn-outline {
+        @apply btn border border-gray-300 bg-white text-ink hover:-translate-y-0.5 hover:border-ink;
+    }
+
+    /* Arrow that nudges forward on hover: <span class="arrow">→</span> */
+    .arrow {
+        @apply inline-block transition-transform duration-200;
+    }
+
+    .btn:hover .arrow,
+    .group:hover .arrow {
+        @apply translate-x-1;
+    }
+
+    .link-underline {
+        @apply bg-gradient-to-r from-current to-current bg-[length:0%_1px] bg-left-bottom bg-no-repeat transition-[background-size] duration-300 hover:bg-[length:100%_1px];
+    }
+
+    .card-surface {
+        @apply rounded-2xl border border-gray-200 bg-white;
+    }
+
+    /* Scroll reveal (see resources/js/Directives/reveal.js). */
+    .reveal {
+        opacity: 0;
+        transform: translateY(22px);
+        transition:
+            opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+            transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+        transition-delay: var(--reveal-delay, 0ms);
+    }
+
+    .reveal.is-visible {
+        opacity: 1;
+        transform: none;
+    }
+
+    .reveal-left {
+        transform: translateX(-24px);
+    }
+
+    .reveal-scale {
+        transform: scale(0.96);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .reveal {
+        opacity: 1;
+        transform: none;
     }
 }

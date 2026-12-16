@@ -156,7 +156,7 @@ function actionLabel(item) {
 
             <!-- Summary -->
             <section class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-200 sm:p-6">
-                <h1 class="text-xl font-semibold text-gray-900 sm:text-2xl">{{ headline.title }}</h1>
+                <h1 class="font-display text-4xl leading-tight text-ink sm:text-5xl">{{ headline.title }}</h1>
                 <p class="mt-1 text-sm text-gray-600">{{ headline.body }}</p>
 
                 <div v-if="progress.required_total" class="mt-5">

@@ -130,8 +130,8 @@ const included = ['Unlimited clients', 'Unlimited teammates', 'Client portal & r
             <section v-if="enabled" class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200">
                 <div class="flex flex-wrap items-end justify-between gap-6 p-6">
                     <div>
-                        <p class="eyebrow text-gold">{{ plan.name }}</p>
-                        <p class="mt-2 font-display text-4xl font-bold text-ink">
+                        <p class="eyebrow text-indigo-600">{{ plan.name }}</p>
+                        <p class="mt-2 font-display text-5xl text-ink">
                             {{ plan.price }}<span class="text-base font-normal text-gray-500"> / month</span>
                         </p>
                         <ul class="mt-4 grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm text-gray-600">

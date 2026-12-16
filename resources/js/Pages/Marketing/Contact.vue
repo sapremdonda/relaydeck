@@ -4,7 +4,7 @@ import { Head, useForm, usePage } from '@inertiajs/vue3';
 import InputError from '@/Components/InputError.vue';
 import MarketingLayout from '@/Layouts/MarketingLayout.vue';
 
-const props = defineProps({
+defineProps({
     operator: { type: Object, required: true },
 });
 
@@ -20,70 +20,94 @@ function submit() {
     });
 }
 
-const field = 'mt-1.5 block w-full rounded-2xl border-gray-200 bg-white px-4 py-3 text-gray-800 shadow-sm focus:border-indigo-500 focus:ring-indigo-500';
+const topics = [
+    { value: 'question', label: 'A question' },
+    { value: 'sales', label: 'Pricing / demo' },
+    { value: 'billing', label: 'Billing' },
+    { value: 'support', label: 'Something broke' },
+    { value: 'other', label: 'Something else' },
+];
+
+const field = 'mt-2 block w-full rounded-xl border-gray-300 bg-white px-4 py-3 text-ink shadow-sm transition placeholder:text-gray-400 focus:border-ink focus:ring-0';
 </script>
 
 <template>
     <Head title="Contact" />
 
     <MarketingLayout>
-        <section class="mx-auto max-w-4xl px-6 pt-20 text-center">
-            <h1 class="text-5xl font-bold leading-[1] text-ink sm:text-7xl">Have an idea, a question, <span class="text-gradient">or a problem?</span></h1>
-            <p class="mt-6 text-lg text-gray-500">Write to us. We read every message.</p>
+        <section class="bg-paper-dots">
+            <div class="mx-auto max-w-6xl px-5 pb-16 pt-16 sm:px-6 sm:pt-24">
+                <p v-reveal class="eyebrow text-indigo-600">Contact</p>
+                <h1 v-reveal="80" class="display mt-5 max-w-4xl text-6xl sm:text-8xl">
+                    Pass us the baton. <span class="italic text-indigo-600">We’ll write back.</span>
+                </h1>
+            </div>
         </section>
 
-        <section class="mx-auto mt-14 grid max-w-5xl gap-8 px-6 lg:grid-cols-5">
-            <div class="space-y-6 lg:col-span-2">
-                <div class="rounded-3xl border border-gray-200 bg-white p-6">
+        <section class="mx-auto mt-10 grid max-w-6xl gap-10 px-5 sm:px-6 lg:grid-cols-5">
+            <aside v-reveal="{ variant: 'left' }" class="space-y-8 lg:col-span-2">
+                <div>
                     <p class="eyebrow text-gray-400">E-mail</p>
-                    <a :href="`mailto:${operator.email}`" class="mt-2 block break-all font-display text-lg font-semibold text-indigo-600 hover:text-indigo-500">{{ operator.email }}</a>
-                    <p class="mt-2 text-sm text-gray-500">We usually reply within two working days.</p>
+                    <a :href="`mailto:${operator.email}`" class="link-underline mt-2 inline-block break-all font-display text-3xl text-ink">{{ operator.email }}</a>
                 </div>
-                <div v-if="operator.address" class="rounded-3xl border border-gray-200 bg-white p-6">
-                    <p class="eyebrow text-gray-400">Address</p>
+                <div>
+                    <p class="eyebrow text-gray-400">Response time</p>
+                    <p class="mt-2 text-gray-700">Usually within two working days. Billing questions get priority.</p>
+                </div>
+                <div v-if="operator.address">
+                    <p class="eyebrow text-gray-400">Post</p>
                     <p class="mt-2 whitespace-pre-line text-gray-700">{{ operator.name }}<br />{{ operator.address }}</p>
                 </div>
-                <div class="rounded-3xl border border-gray-200 bg-white p-6">
-                    <p class="eyebrow text-gray-400">Already a customer?</p>
-                    <p class="mt-2 text-sm text-gray-500">For billing questions, include your workspace name so we can find your account quickly.</p>
+                <div class="rounded-2xl border border-dashed border-gray-300 p-5 text-sm text-gray-600">
+                    <strong class="text-ink">Already a customer?</strong> Include your workspace name, and the Razorpay payment ID for
+                    anything about a charge.
                 </div>
-            </div>
+            </aside>
 
-            <div class="rounded-3xl border border-gray-200 bg-white p-6 sm:p-8 lg:col-span-3">
-                <div v-if="sent" class="mb-6 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800 ring-1 ring-inset ring-emerald-600/20" role="status">
-                    {{ sent }}
-                </div>
+            <div v-reveal="120" class="card-surface p-6 sm:p-10 lg:col-span-3">
+                <Transition enter-active-class="transition duration-300" enter-from-class="opacity-0 -translate-y-1">
+                    <div v-if="sent" class="mb-8 flex items-start gap-3 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">
+                        <span class="mt-0.5">✓</span>{{ sent }}
+                    </div>
+                </Transition>
 
-                <form class="space-y-5" @submit.prevent="submit">
-                    <div class="grid gap-5 sm:grid-cols-2">
+                <form class="space-y-6" @submit.prevent="submit">
+                    <fieldset>
+                        <legend class="text-sm font-medium text-gray-700">What’s it about?</legend>
+                        <div class="mt-2 flex flex-wrap gap-2">
+                            <label
+                                v-for="topic in topics"
+                                :key="topic.value"
+                                class="cursor-pointer rounded-full border px-4 py-2 text-sm transition"
+                                :class="form.topic === topic.value ? 'border-ink bg-ink text-white' : 'border-gray-300 text-gray-600 hover:border-ink'"
+                            >
+                                <input v-model="form.topic" type="radio" name="topic" :value="topic.value" class="sr-only" />
+                                {{ topic.label }}
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <div class="grid gap-6 sm:grid-cols-2">
                         <label class="block text-sm font-medium text-gray-700">Your name
-                            <input v-model="form.name" required maxlength="120" autocomplete="name" :class="field" />
+                            <input v-model="form.name" required maxlength="120" autocomplete="name" :class="field" placeholder="Priya Sharma" />
                             <InputError :message="form.errors.name" class="mt-1" />
                         </label>
                         <label class="block text-sm font-medium text-gray-700">E-mail
-                            <input v-model="form.email" type="email" required maxlength="190" autocomplete="email" :class="field" />
+                            <input v-model="form.email" type="email" required maxlength="190" autocomplete="email" :class="field" placeholder="priya@firm.in" />
                             <InputError :message="form.errors.email" class="mt-1" />
                         </label>
                     </div>
-                    <label class="block text-sm font-medium text-gray-700">What's it about?
-                        <select v-model="form.topic" :class="field">
-                            <option value="question">A question about RelayDeck</option>
-                            <option value="sales">Pricing or a demo</option>
-                            <option value="billing">Billing or a payment</option>
-                            <option value="support">Something isn't working</option>
-                            <option value="other">Something else</option>
-                        </select>
-                    </label>
                     <label class="block text-sm font-medium text-gray-700">Message
-                        <textarea v-model="form.message" required minlength="10" maxlength="5000" rows="6" :class="field" />
+                        <textarea v-model="form.message" required minlength="10" maxlength="5000" rows="6" :class="field" placeholder="Tell us a little about your firm and what you need…" />
                         <InputError :message="form.errors.message" class="mt-1" />
                     </label>
+
                     <!-- Honeypot for bots; hidden from people and screen readers. -->
                     <input v-model="form.website" type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
                     <InputError :message="form.errors.website" />
 
-                    <button type="submit" class="btn-primary w-full !py-3.5" :disabled="form.processing">
-                        {{ form.processing ? 'Sending…' : 'Send message' }}
+                    <button type="submit" class="btn-ink w-full !py-4 !text-base" :disabled="form.processing">
+                        {{ form.processing ? 'Sending…' : 'Send message' }} <span v-if="!form.processing" class="arrow">→</span>
                     </button>
                 </form>
             </div>

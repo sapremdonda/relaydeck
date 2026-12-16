@@ -23,24 +23,24 @@ const title = computed(() => titles[props.page]);
     <Head :title="title" />
 
     <MarketingLayout>
-        <article class="mx-auto max-w-3xl px-6 pt-20">
-            <p class="eyebrow text-gold">Legal</p>
-            <h1 class="mt-3 text-4xl font-bold text-ink sm:text-6xl">{{ title }}</h1>
-            <p class="mt-4 text-sm text-gray-500">Last updated {{ updated }}</p>
+        <article class="mx-auto max-w-3xl px-5 pt-16 sm:px-6 sm:pt-24">
+            <p v-reveal class="eyebrow text-indigo-600">Legal</p>
+            <h1 v-reveal="80" class="display mt-4 text-5xl sm:text-7xl">{{ title }}</h1>
+            <p class="mt-4 font-mono text-xs uppercase tracking-wider text-gray-400">Last updated {{ updated }}</p>
 
             <nav class="mt-8 flex flex-wrap gap-2 text-sm" aria-label="Legal pages">
                 <Link
                     v-for="(label, key) in titles"
                     :key="key"
                     :href="`/${key}`"
-                    class="rounded-full px-4 py-1.5 ring-1 ring-inset"
-                    :class="key === page ? 'bg-ink text-white ring-ink' : 'bg-white text-gray-600 ring-gray-200 hover:ring-gray-300'"
+                    class="rounded-full px-4 py-1.5 ring-1 ring-inset transition"
+                    :class="key === page ? 'bg-ink text-white ring-ink' : 'bg-white text-gray-600 ring-gray-200 hover:ring-ink'"
                 >
                     {{ label }}
                 </Link>
             </nav>
 
-            <div class="legal mt-10 rounded-3xl border border-gray-200 bg-white p-7 leading-relaxed text-gray-600 sm:p-10">
+            <div v-reveal="120" class="legal mt-10 rounded-3xl border border-gray-200 bg-white p-7 leading-relaxed text-gray-600 sm:p-10">
                 <!-- Terms -->
                 <template v-if="page === 'terms'">
                     <p>
@@ -223,7 +223,7 @@ const title = computed(() => titles[props.page]);
 
 <style scoped>
 .legal :deep(h2) {
-    @apply mb-3 mt-9 text-xl font-semibold text-ink first:mt-0;
+    @apply mb-3 mt-10 font-display text-3xl font-normal text-ink first:mt-0;
 }
 
 .legal :deep(p) {
@@ -235,7 +235,7 @@ const title = computed(() => titles[props.page]);
 }
 
 .legal :deep(a) {
-    @apply font-medium text-indigo-600 underline decoration-indigo-200 underline-offset-2 hover:text-indigo-500;
+    @apply font-medium text-ink underline decoration-indigo-300 underline-offset-4 hover:decoration-indigo-600;
 }
 
 .legal :deep(strong) {

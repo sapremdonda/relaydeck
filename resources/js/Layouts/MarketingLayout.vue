@@ -1,127 +1,170 @@
 <script setup>
-import { ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import ApplicationLogo from '@/Components/ApplicationLogo.vue';
 
 const page = usePage();
 const menuOpen = ref(false);
+const scrolled = ref(false);
 
 const nav = [
-    { label: 'Features', href: '/#features' },
-    { label: 'How it works', href: '/#how-it-works' },
+    { label: 'Features', href: '/features' },
+    { label: 'How it works', href: '/how-it-works' },
     { label: 'Pricing', href: '/pricing' },
     { label: 'Contact', href: '/contact' },
 ];
+
+const isActive = (href) => page.url === href || page.url.startsWith(`${href}?`) || page.url.startsWith(`${href}#`);
+const user = computed(() => page.props.auth.user);
+
+const onScroll = () => (scrolled.value = window.scrollY > 8);
+onMounted(() => {
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+});
+onBeforeUnmount(() => window.removeEventListener('scroll', onScroll));
+
+// Lock page scroll behind the mobile menu.
+watch(menuOpen, (open) => (document.body.style.overflow = open ? 'hidden' : ''));
+watch(() => page.url, () => (menuOpen.value = false));
 
 const year = new Date().getFullYear();
 </script>
 
 <template>
-    <div class="bg-grid min-h-screen bg-gray-50 text-gray-800">
-        <!-- Floating pill navigation -->
-        <header class="sticky top-0 z-40 px-4 pt-4">
-            <nav
-                class="mx-auto flex max-w-6xl items-center justify-between rounded-full border border-gray-200/80 bg-white/85 py-2 pl-5 pr-2 shadow-[0_8px_30px_rgb(6_34_45/0.08)] backdrop-blur"
-                aria-label="Main"
-            >
-                <Link href="/" class="flex items-center gap-2">
-                    <ApplicationLogo class="h-7 w-7 fill-current text-indigo-600" />
-                    <span class="font-display text-lg font-semibold tracking-tight text-ink">RelayDeck</span>
+    <div class="min-h-screen bg-paper text-gray-800">
+        <header
+            class="sticky top-0 z-40 transition-[background-color,border-color,backdrop-filter] duration-300"
+            :class="scrolled || menuOpen ? 'border-b border-gray-200 bg-paper/85 backdrop-blur-md' : 'border-b border-transparent'"
+        >
+            <nav class="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-6" aria-label="Main">
+                <Link href="/" class="group flex items-center gap-2.5" aria-label="RelayDeck home">
+                    <ApplicationLogo class="h-8 w-8 fill-current text-ink transition-transform duration-300 group-hover:-rotate-6" />
+                    <span class="text-[17px] font-semibold tracking-tight text-ink">RelayDeck</span>
                 </Link>
 
-                <div class="hidden items-center gap-7 text-sm font-medium text-gray-600 md:flex">
-                    <a v-for="item in nav" :key="item.label" :href="item.href" class="transition hover:text-ink">{{ item.label }}</a>
-                    <span class="h-5 w-px bg-gray-200" aria-hidden="true" />
-                    <Link v-if="page.props.auth.user" :href="route('board.index')" class="transition hover:text-ink">Open board</Link>
-                    <Link v-else :href="route('login')" class="transition hover:text-ink">Log in</Link>
-                </div>
+                <ul class="hidden items-center gap-1 md:flex">
+                    <li v-for="item in nav" :key="item.href">
+                        <Link
+                            :href="item.href"
+                            class="relative rounded-lg px-3.5 py-2 text-sm font-medium transition-colors"
+                            :class="isActive(item.href) ? 'text-ink' : 'text-gray-500 hover:text-ink'"
+                        >
+                            {{ item.label }}
+                            <span
+                                class="absolute inset-x-3.5 -bottom-0.5 h-[2px] origin-left rounded-full bg-accent transition-transform duration-300"
+                                :class="isActive(item.href) ? 'scale-x-100' : 'scale-x-0'"
+                            />
+                        </Link>
+                    </li>
+                </ul>
 
                 <div class="flex items-center gap-2">
-                    <Link v-if="!page.props.auth.user" :href="route('register')" class="btn-ink hidden sm:inline-flex">Start free trial</Link>
-                    <Link v-else :href="route('board.index')" class="btn-ink hidden sm:inline-flex">Go to board</Link>
+                    <template v-if="!user">
+                        <Link :href="route('login')" class="hidden rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:text-ink sm:block">Log in</Link>
+                        <Link :href="route('register')" class="btn-primary hidden !py-2.5 sm:inline-flex">Start free trial <span class="arrow">→</span></Link>
+                    </template>
+                    <Link v-else :href="route('board.index')" class="btn-ink hidden !py-2.5 sm:inline-flex">Open board <span class="arrow">→</span></Link>
+
                     <button
                         type="button"
-                        class="rounded-full p-2 text-gray-600 hover:bg-gray-100 md:hidden"
+                        class="relative h-10 w-10 rounded-lg text-ink hover:bg-gray-100 md:hidden"
                         :aria-expanded="menuOpen"
                         aria-label="Menu"
                         @click="menuOpen = !menuOpen"
                     >
-                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                            <path v-if="!menuOpen" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
-                            <path v-else stroke-linecap="round" d="M6 6l12 12M18 6 6 18" />
-                        </svg>
+                        <span class="absolute left-2.5 h-[2px] w-5 rounded bg-current transition-all duration-300" :class="menuOpen ? 'top-[19px] rotate-45' : 'top-[14px]'" />
+                        <span class="absolute left-2.5 top-[19px] h-[2px] w-5 rounded bg-current transition-opacity duration-200" :class="menuOpen ? 'opacity-0' : ''" />
+                        <span class="absolute left-2.5 h-[2px] w-5 rounded bg-current transition-all duration-300" :class="menuOpen ? 'top-[19px] -rotate-45' : 'top-[24px]'" />
                     </button>
                 </div>
             </nav>
 
-            <div v-if="menuOpen" class="mx-auto mt-2 max-w-6xl rounded-3xl border border-gray-200 bg-white p-4 shadow-lg md:hidden">
-                <a v-for="item in nav" :key="item.label" :href="item.href" class="block rounded-xl px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50" @click="menuOpen = false">
-                    {{ item.label }}
-                </a>
-                <div class="mt-2 grid grid-cols-2 gap-2 border-t border-gray-100 pt-3">
-                    <Link v-if="!page.props.auth.user" :href="route('login')" class="btn-outline !py-2.5">Log in</Link>
-                    <Link v-if="!page.props.auth.user" :href="route('register')" class="btn-ink">Start free trial</Link>
-                    <Link v-else :href="route('board.index')" class="btn-ink col-span-2">Go to board</Link>
+            <!-- Mobile menu -->
+            <Transition
+                enter-active-class="transition duration-300 ease-out"
+                enter-from-class="opacity-0 -translate-y-2"
+                leave-active-class="transition duration-200 ease-in"
+                leave-to-class="opacity-0 -translate-y-2"
+            >
+                <div v-if="menuOpen" class="h-[calc(100dvh-4rem)] overflow-y-auto border-t border-gray-200 bg-paper px-5 pb-10 pt-6 md:hidden">
+                    <ul class="space-y-1">
+                        <li
+                            v-for="(item, index) in nav"
+                            :key="item.href"
+                            class="animate-pop-in"
+                            :style="{ animationDelay: `${60 + index * 55}ms` }"
+                        >
+                            <Link :href="item.href" class="flex items-center justify-between border-b border-gray-200 py-4 font-display text-4xl text-ink">
+                                {{ item.label }}
+                                <span class="text-xl" :class="isActive(item.href) ? 'text-accent' : 'text-gray-300'">→</span>
+                            </Link>
+                        </li>
+                    </ul>
+                    <div class="mt-8 grid gap-3 animate-pop-in" style="animation-delay: 300ms">
+                        <template v-if="!user">
+                            <Link :href="route('register')" class="btn-primary !py-3.5">Start free trial <span class="arrow">→</span></Link>
+                            <Link :href="route('login')" class="btn-outline !py-3.5">Log in</Link>
+                        </template>
+                        <Link v-else :href="route('board.index')" class="btn-ink !py-3.5">Open board <span class="arrow">→</span></Link>
+                    </div>
                 </div>
-            </div>
+            </Transition>
         </header>
 
-        <main>
+        <main class="animate-pop-in">
             <slot />
         </main>
 
-        <footer class="mt-24 border-t border-gray-200 bg-white/60">
-            <div class="mx-auto max-w-6xl px-6 pt-14">
-                <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
+        <footer class="mt-28 bg-ink text-gray-300">
+            <div class="mx-auto max-w-6xl px-5 py-16 sm:px-6">
+                <div class="flex flex-col justify-between gap-10 border-b border-white/10 pb-14 lg:flex-row lg:items-end">
+                    <p class="font-display text-5xl leading-[0.95] text-white sm:text-7xl">
+                        Hand it over.<br /><span class="italic text-accent">We'll take it from here.</span>
+                    </p>
+                    <p class="max-w-xs text-gray-400">Questions before you start? <Link href="/contact" class="link-underline text-white">Write to us</Link>. We read every message.</p>
+                </div>
+
+                <div class="grid gap-10 pt-12 sm:grid-cols-2 lg:grid-cols-5">
                     <div class="lg:col-span-2">
-                        <Link href="/" class="flex items-center gap-2">
-                            <ApplicationLogo class="h-7 w-7 fill-current text-indigo-600" />
-                            <span class="font-display text-lg font-semibold tracking-tight text-ink">RelayDeck</span>
+                        <Link href="/" class="flex items-center gap-2.5">
+                            <ApplicationLogo class="h-8 w-8 fill-current text-white" />
+                            <span class="text-[17px] font-semibold text-white">RelayDeck</span>
                         </Link>
-                        <p class="mt-3 max-w-xs text-sm leading-relaxed text-gray-500">
-                            Client onboarding and document collection for agencies, CAs and consultants. Made in India. Open source.
+                        <p class="mt-4 max-w-xs text-sm leading-relaxed text-gray-400">
+                            Client onboarding and document collection for agencies, CAs and consultants. Made in India, open source.
                         </p>
                     </div>
                     <div>
-                        <h2 class="eyebrow font-sans text-gray-500">Product</h2>
-                        <ul class="mt-4 space-y-2.5 text-sm text-gray-600">
-                            <li><a href="/#features" class="hover:text-ink">Features</a></li>
-                            <li><Link href="/pricing" class="hover:text-ink">Pricing</Link></li>
-                            <li><Link :href="route('register')" class="hover:text-ink">Start free trial</Link></li>
-                            <li><Link :href="route('login')" class="hover:text-ink">Log in</Link></li>
+                        <h2 class="eyebrow text-gray-500">Product</h2>
+                        <ul class="mt-4 space-y-3 text-sm">
+                            <li><Link href="/features" class="link-underline hover:text-white">Features</Link></li>
+                            <li><Link href="/how-it-works" class="link-underline hover:text-white">How it works</Link></li>
+                            <li><Link href="/pricing" class="link-underline hover:text-white">Pricing</Link></li>
                         </ul>
                     </div>
                     <div>
-                        <h2 class="eyebrow font-sans text-gray-500">Support</h2>
-                        <ul class="mt-4 space-y-2.5 text-sm text-gray-600">
-                            <li><Link href="/contact" class="hover:text-ink">Contact</Link></li>
-                            <li><a href="/#faq" class="hover:text-ink">FAQ</a></li>
+                        <h2 class="eyebrow text-gray-500">Company</h2>
+                        <ul class="mt-4 space-y-3 text-sm">
+                            <li><Link href="/contact" class="link-underline hover:text-white">Contact</Link></li>
+                            <li><Link :href="route('login')" class="link-underline hover:text-white">Log in</Link></li>
+                            <li><Link :href="route('register')" class="link-underline hover:text-white">Sign up</Link></li>
                         </ul>
                     </div>
                     <div>
-                        <h2 class="eyebrow font-sans text-gray-500">Legal</h2>
-                        <ul class="mt-4 space-y-2.5 text-sm text-gray-600">
-                            <li><Link href="/terms" class="hover:text-ink">Terms of Service</Link></li>
-                            <li><Link href="/privacy" class="hover:text-ink">Privacy Policy</Link></li>
-                            <li><Link href="/refunds" class="hover:text-ink">Cancellation &amp; Refunds</Link></li>
+                        <h2 class="eyebrow text-gray-500">Legal</h2>
+                        <ul class="mt-4 space-y-3 text-sm">
+                            <li><Link href="/terms" class="link-underline hover:text-white">Terms of Service</Link></li>
+                            <li><Link href="/privacy" class="link-underline hover:text-white">Privacy Policy</Link></li>
+                            <li><Link href="/refunds" class="link-underline hover:text-white">Cancellation &amp; Refunds</Link></li>
                         </ul>
                     </div>
                 </div>
 
-                <div class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-gray-200 py-6 text-xs text-gray-500">
-                    <p>© {{ year }} RelayDeck. Free software under the AGPL-3.0 licence.</p>
-                    <p>Payments are processed securely by Razorpay.</p>
+                <div class="mt-14 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-wider text-gray-500">
+                    <p>© {{ year }} RelayDeck · AGPL-3.0</p>
+                    <p>Payments secured by Razorpay</p>
                 </div>
-            </div>
-
-            <!-- Oversized outlined wordmark, as on dondasoftworks.com -->
-            <div class="overflow-hidden" aria-hidden="true">
-                <p
-                    class="select-none text-center font-display text-[18vw] font-bold leading-[0.8] tracking-tighter text-transparent lg:text-[15rem]"
-                    style="-webkit-text-stroke: 1px rgb(6 34 45 / 0.12)"
-                >
-                    RelayDeck
-                </p>
             </div>
         </footer>
     </div>

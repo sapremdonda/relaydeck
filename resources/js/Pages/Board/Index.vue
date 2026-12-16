@@ -8,6 +8,7 @@ import SecondaryButton from '@/Components/SecondaryButton.vue';
 import ClientDrawer from '@/Components/Board/ClientDrawer.vue';
 import KanbanCard from '@/Components/Board/KanbanCard.vue';
 import NewClientModal from '@/Components/Board/NewClientModal.vue';
+import { useCardDrag } from '@/Composables/useCardDrag';
 import { useKanbanStore } from '@/Stores/useKanbanStore';
 import { STAGE_ACCENT, hoursSince } from '@/Support/format';
 
@@ -95,30 +96,34 @@ function visibleCards(stage) {
 }
 
 // ---------------------------------------------------------------------
-// Drag and drop (native HTML5)
+// Drag and drop (pointer events: mouse, pen and touch)
 // ---------------------------------------------------------------------
 
-const draggingId = ref(null);
-/** { stage, beforeId } where beforeId === null means "end of column". */
-const dropTarget = ref(null);
+const scroller = ref(null);
 
+const { drag, target: dropTarget, pressing, onPointerDown, shouldIgnoreClick } = useCardDrag({
+    scroller,
+    canStart: (id) => !props.readOnly && !store.isPending(id),
+    canDrop: (id, stage) => store.canDrop(id, stage),
+    onDrop: (id, stage, beforeId) => {
+        // Translate "drop before card X" into an index in the full column (which
+        // may contain cards hidden by the search filter), excluding the dragged card.
+        const column = (store.columns[stage] ?? []).filter((cardId) => cardId !== id);
+        const index = beforeId !== null ? column.indexOf(beforeId) : column.length;
+
+        requestMove(id, stage, index === -1 ? column.length : index);
+    },
+});
+
+const draggingId = computed(() => drag.value?.id ?? null);
 const draggingCard = computed(() => (draggingId.value ? store.cards[draggingId.value] : null));
 
-function onDragStart(event, id) {
-    if (store.isPending(id)) {
-        event.preventDefault();
-        return;
-    }
-
-    draggingId.value = id;
-    event.dataTransfer.effectAllowed = 'move';
-    event.dataTransfer.setData('text/plain', String(id));
+function openCard(id) {
+    if (!shouldIgnoreClick()) store.openClient(id);
 }
 
-function onDragEnd() {
-    draggingId.value = null;
-    dropTarget.value = null;
-}
+/** Briefly highlight a card after it lands in a new column. */
+const justMoved = ref(null);
 
 function columnState(stage) {
     if (!draggingCard.value) return 'idle';
@@ -126,46 +131,6 @@ function columnState(stage) {
     if (!store.canDrop(draggingId.value, stage)) return 'blocked';
 
     return store.guardWarning(draggingId.value, stage) ? 'warning' : 'allowed';
-}
-
-function onDragOver(event, stage) {
-    if (!draggingId.value || !store.canDrop(draggingId.value, stage)) return;
-
-    event.preventDefault();
-    event.dataTransfer.dropEffect = 'move';
-
-    const cardEls = [...event.currentTarget.querySelectorAll('[data-card-id]')].filter(
-        (el) => Number(el.dataset.cardId) !== draggingId.value,
-    );
-
-    const before = cardEls.find((el) => {
-        const rect = el.getBoundingClientRect();
-        return event.clientY < rect.top + rect.height / 2;
-    });
-
-    dropTarget.value = { stage, beforeId: before ? Number(before.dataset.cardId) : null };
-}
-
-function onDragLeave(event, stage) {
-    if (!event.currentTarget.contains(event.relatedTarget) && dropTarget.value?.stage === stage) {
-        dropTarget.value = null;
-    }
-}
-
-function onDrop(event, stage) {
-    event.preventDefault();
-    const id = draggingId.value ?? Number(event.dataTransfer.getData('text/plain'));
-    const target = dropTarget.value;
-    onDragEnd();
-
-    if (!id) return;
-
-    // Translate "drop before card X" into an index in the full column (which
-    // may contain cards hidden by the search filter), excluding the dragged card.
-    const column = (store.columns[stage] ?? []).filter((cardId) => cardId !== id);
-    const index = target?.stage === stage && target.beforeId !== null ? column.indexOf(target.beforeId) : column.length;
-
-    requestMove(id, stage, index === -1 ? column.length : index);
 }
 
 // ---------------------------------------------------------------------
@@ -180,6 +145,8 @@ async function requestMove(id, to, index = null) {
     const result = await store.moveCard(id, to, index);
 
     if (result.ok) {
+        justMoved.value = id;
+        setTimeout(() => justMoved.value === id && (justMoved.value = null), 1000);
         const card = store.cards[id];
         if (card && result.ok && card.stage === to) {
             const label = store.stageMap[to]?.label;
@@ -335,16 +302,14 @@ const TOAST_CLASSES = {
                 <span v-else class="text-gray-500">✓ All caught up. Nothing needs your attention right now.</span>
             </div>
 
-            <div class="flex snap-x gap-4 overflow-x-auto pb-4">
+            <div ref="scroller" class="flex gap-4 overflow-x-auto pb-4" :class="drag ? '' : 'snap-x snap-mandatory sm:snap-none'">
                 <section
                     v-for="stage in store.stages"
                     :key="stage.value"
                     class="flex w-72 shrink-0 snap-start flex-col rounded-xl bg-gray-50 transition xl:w-auto xl:min-w-[15rem] xl:flex-1"
-                    :class="COLUMN_RING[columnState(stage.value)]"
+:class="[COLUMN_RING[columnState(stage.value)], dropTarget?.stage === stage.value ? '!bg-indigo-50 ring-indigo-500' : '']"
                     :aria-label="`${stage.label} column`"
-                    @dragover="onDragOver($event, stage.value)"
-                    @dragleave="onDragLeave($event, stage.value)"
-                    @drop="onDrop($event, stage.value)"
+                    :data-stage="stage.value"
                 >
                     <header class="flex items-center justify-between px-3 pb-2 pt-3" :title="stage.description">
                         <div class="flex items-center gap-2">
@@ -370,23 +335,24 @@ const TOAST_CLASSES = {
                         <template v-for="card in visibleCards(stage.value)" :key="card.id">
                             <div
                                 v-if="dropTarget?.stage === stage.value && dropTarget.beforeId === card.id"
-                                class="h-1 rounded-full bg-indigo-500"
+                                class="h-1 animate-pop-in rounded-full bg-indigo-500"
                             />
                             <KanbanCard
                                 :card="card"
                                 :read-only="readOnly"
                                 :pending="store.isPending(card.id)"
                                 :dragging="draggingId === card.id"
+                                :lifting="pressing === card.id"
+                                :landed="justMoved === card.id"
                                 :stale-after-hours="staleAfterHours"
-                                @open="store.openClient"
-                                @dragstart="onDragStart"
-                                @dragend="onDragEnd"
+                                @open="openCard"
+                                @pointerdown="onPointerDown"
                             />
                         </template>
 
                         <div
                             v-if="dropTarget?.stage === stage.value && dropTarget.beforeId === null"
-                            class="h-1 rounded-full bg-indigo-500"
+                            class="h-1 animate-pop-in rounded-full bg-indigo-500"
                         />
 
                         <p
@@ -399,6 +365,19 @@ const TOAST_CLASSES = {
                 </section>
             </div>
         </div>
+
+        <!-- Floating copy of the card being dragged -->
+        <Teleport to="body">
+            <div
+                v-if="drag && draggingCard"
+                class="pointer-events-none fixed left-0 top-0 z-[70]"
+                :style="{ width: `${drag.width}px`, transform: `translate3d(${drag.x - drag.offsetX}px, ${drag.y - drag.offsetY}px, 0)` }"
+            >
+                <div class="rotate-2 scale-105 rounded-lg shadow-2xl ring-2 ring-indigo-500 transition-transform">
+                    <KanbanCard :card="draggingCard" :stale-after-hours="staleAfterHours" />
+                </div>
+            </div>
+        </Teleport>
 
         <ClientDrawer @request-move="({ id, to }) => requestMove(id, to)" />
 

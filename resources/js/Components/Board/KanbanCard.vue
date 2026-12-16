@@ -8,9 +8,11 @@ const props = defineProps({
     dragging: { type: Boolean, default: false },
     staleAfterHours: { type: Number, default: 48 },
     readOnly: { type: Boolean, default: false },
+    lifting: { type: Boolean, default: false },
+    landed: { type: Boolean, default: false },
 });
 
-defineEmits(['open', 'dragstart', 'dragend']);
+defineEmits(['open', 'pointerdown']);
 
 const checklist = computed(() => props.card.checklist);
 
@@ -40,20 +42,22 @@ const readyForReview = computed(
 <template>
     <article
         :data-card-id="card.id"
-        :draggable="!pending && !readOnly"
         tabindex="0"
         role="button"
         :aria-label="`Open ${card.name}`"
-        class="group select-none rounded-lg border bg-white p-3 shadow-sm transition hover:border-indigo-300 hover:shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        style="touch-action: manipulation; -webkit-touch-callout: none" class="group select-none rounded-lg border bg-white p-3 shadow-sm transition hover:border-indigo-300 hover:shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
         :class="[
             readOnly ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing',
-            dragging ? 'opacity-40' : '',
+            dragging ? 'scale-[0.98] border-dashed opacity-40' : '',
+            lifting ? 'scale-[1.03] shadow-lg duration-200' : '',
+            landed ? 'animate-settle' : '',
             pending ? 'animate-pulse border-indigo-300' : 'border-gray-200',
         ]"
         @click="$emit('open', card.id)"
         @keydown.enter.prevent="$emit('open', card.id)"
-        @dragstart="$emit('dragstart', $event, card.id)"
-        @dragend="$emit('dragend', $event)"
+        @pointerdown="$emit('pointerdown', $event, card.id)"
+        @contextmenu.prevent
+        @dragstart.prevent
     >
         <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">

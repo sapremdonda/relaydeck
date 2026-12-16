@@ -21,6 +21,16 @@ class MarketingController extends Controller
         return Inertia::render('Marketing/Home', ['plan' => $this->plan()]);
     }
 
+    public function features(): Response
+    {
+        return Inertia::render('Marketing/Features');
+    }
+
+    public function howItWorks(): Response
+    {
+        return Inertia::render('Marketing/HowItWorks');
+    }
+
     public function pricing(): Response
     {
         return Inertia::render('Marketing/Pricing', ['plan' => $this->plan()]);

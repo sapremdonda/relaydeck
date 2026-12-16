@@ -43,14 +43,14 @@ Every stage transition, upload, approval, rejection, reminder and link e-mail is
 
 ## Features
 
-- **Five-stage Kanban board** with drag-and-drop, guarded transitions and an owner-only override.
+- **Five-stage Kanban board** with drag-and-drop for mouse and touch (long-press a card on a phone; the board scrolls at the edges), guarded transitions and an owner-only override.
 - **A "needs attention" bar** that filters the board to cards waiting for your review, stuck on documents, or waiting on a re-upload.
 - **Passwordless client portal** that works well on phones. Clients see who to contact, and their replies go to the workspace owner.
 - **Card drawer:** approve or reject files with a note, upload files you received another way, edit client details (a corrected e-mail re-sends the link), and see the full activity history.
 - **Portal preview:** team members can open a client's portal to see what they see, without it counting as the client's visit.
 - **Teams:** invite colleagues by e-mail or shareable link, remove members, and transfer ownership. A workspace is never left without an owner.
 - **Subscriptions:** a free trial, then one monthly plan through Razorpay, with read-only mode when a plan lapses.
-- **Public website:** home, pricing, contact, and terms, privacy and refund policies.
+- **Public website:** home, features, how it works, pricing and contact pages, with scroll animations and a live demo board, plus terms, privacy and refund policies.
 
 ## Quick start
 

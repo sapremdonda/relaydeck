@@ -6,6 +6,7 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createPinia } from 'pinia';
 import { createApp, h } from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
+import { reveal } from './Directives/reveal';
 
 const appName = import.meta.env.VITE_APP_NAME || 'RelayDeck';
 
@@ -21,9 +22,10 @@ createInertiaApp({
             .use(plugin)
             .use(createPinia())
             .use(ZiggyVue)
+            .directive('reveal', reveal)
             .mount(el);
     },
     progress: {
-        color: '#4F46E5',
+        color: '#EE5A2A',
     },
 });

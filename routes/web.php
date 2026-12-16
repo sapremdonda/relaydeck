@@ -28,6 +28,8 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', [MarketingController::class, 'home'])->name('home');
+Route::get('/features', [MarketingController::class, 'features'])->name('features');
+Route::get('/how-it-works', [MarketingController::class, 'howItWorks'])->name('how-it-works');
 Route::get('/pricing', [MarketingController::class, 'pricing'])->name('pricing');
 Route::get('/contact', [MarketingController::class, 'contact'])->name('contact');
 Route::post('/contact', [MarketingController::class, 'sendContact'])->middleware('throttle:5,10')->name('contact.send');

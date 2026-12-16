@@ -8,6 +8,8 @@ test('the public pages render', function (string $url, string $component) {
     $this->get($url)->assertOk()->assertInertia(fn (Assert $page) => $page->component($component));
 })->with([
     'home' => ['/', 'Marketing/Home'],
+    'features' => ['/features', 'Marketing/Features'],
+    'how it works' => ['/how-it-works', 'Marketing/HowItWorks'],
     'pricing' => ['/pricing', 'Marketing/Pricing'],
     'contact' => ['/contact', 'Marketing/Contact'],
     'terms' => ['/terms', 'Marketing/Legal'],
