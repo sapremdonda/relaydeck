@@ -34,7 +34,7 @@
         --glass-edge: 255 255 255;
         --glass-edge-alpha: 0.7;
         --glass-shadow: 23 19 15;
-        --glass-sheen: 0.55;
+        --glass-sheen: 0.14;
 
         --dots: 23 19 15;
         color-scheme: light;
@@ -66,7 +66,7 @@
         --glass-edge: 255 255 255;
         --glass-edge-alpha: 0.14;
         --glass-shadow: 0 0 0;
-        --glass-sheen: 0.16;
+        --glass-sheen: 0.05;
 
         --dots: 255 255 255;
         color-scheme: dark;
@@ -195,16 +195,23 @@
         border-radius: inherit;
         pointer-events: none;
         background: radial-gradient(
-            420px circle at var(--mx, 18%) var(--my, -20%),
+            200px circle at var(--mx, 50%) var(--my, -40%),
             rgb(255 255 255 / var(--glass-sheen)),
-            transparent 55%
+            transparent 60%
         );
-        opacity: 0.55;
-        transition: opacity 0.4s ease;
+        opacity: 0;
+        transition: opacity 0.5s ease;
     }
 
     .glass:hover::before {
         opacity: 1;
+    }
+
+    /* Big reading surfaces and wells stay perfectly still. */
+    .glass-strong::before,
+    .glass-faint::before,
+    .glass.\!rounded-none::before {
+        display: none;
     }
 
     /* Stronger, more opaque glass for large reading surfaces (drawer, modals). */

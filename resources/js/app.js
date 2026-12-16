@@ -11,13 +11,18 @@ import Icon from './Components/Icon.vue';
 
 const appName = import.meta.env.VITE_APP_NAME || 'RelayDeck';
 
-// Liquid glass: let the specular sheen follow the pointer over glass surfaces.
+// Liquid glass: a very faint sheen follows the pointer, but only over small
+// glass elements (buttons, cards). Large panels, bars and columns stay still.
+const SHEEN_MAX = 420; // px; anything wider or taller never tracks the pointer
+
 document.addEventListener(
     'pointermove',
     (event) => {
-        const el = event.target.closest?.('.glass, .glass-strong, .glass-faint, .card-surface, .btn-outline');
+        if (event.pointerType !== 'mouse') return;
+        const el = event.target.closest?.('.btn-outline, .card-surface, .glass');
         if (!el) return;
         const rect = el.getBoundingClientRect();
+        if (rect.width > SHEEN_MAX || rect.height > SHEEN_MAX) return;
         el.style.setProperty('--mx', `${event.clientX - rect.left}px`);
         el.style.setProperty('--my', `${event.clientY - rect.top}px`);
     },
