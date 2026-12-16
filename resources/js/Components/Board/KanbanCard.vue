@@ -45,7 +45,7 @@ const readyForReview = computed(
         tabindex="0"
         role="button"
         :aria-label="`Open ${card.name}`"
-        style="touch-action: manipulation; -webkit-touch-callout: none" class="glass group select-none rounded-xl border border-transparent p-3 transition hover:-translate-y-0.5 hover:border-indigo-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        style="touch-action: manipulation; -webkit-touch-callout: none" class="glass group min-w-0 select-none rounded-xl border border-transparent p-3 transition hover:-translate-y-0.5 hover:border-indigo-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
         :class="[
             readOnly ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing',
             dragging ? 'scale-[0.98] border-dashed opacity-40' : '',
@@ -70,7 +70,7 @@ const readyForReview = computed(
                 class="shrink-0 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 ring-1 ring-inset ring-rose-600/20"
                 :title="`${checklist.rejected} document(s) rejected`"
             >
-                {{ checklist.rejected }} rejected
+                {{ checklist.rejected }}<span class="lg:hidden xl:inline"> rejected</span>
             </span>
             <span
                 v-else-if="readyForReview"
@@ -81,16 +81,12 @@ const readyForReview = computed(
         </div>
 
         <div class="mt-3">
-            <div class="flex items-center justify-between text-[11px] text-gray-500">
-                <span>
-                    <template v-if="reviewing">
-                        {{ checklist.required_approved }}/{{ checklist.required_total }} approved
-                    </template>
-                    <template v-else>
-                        {{ checklist.required_ready }}/{{ checklist.required_total }} required uploaded
-                    </template>
+            <div class="flex items-center justify-between gap-2 text-[11px] text-gray-500">
+                <span class="truncate" :title="reviewing ? 'Required documents approved' : 'Required documents uploaded'">
+                    <template v-if="reviewing">{{ checklist.required_approved }} of {{ checklist.required_total }} approved</template>
+                    <template v-else>{{ checklist.required_ready }} of {{ checklist.required_total }} uploaded</template>
                 </span>
-                <span>{{ progress }}%</span>
+                <span class="shrink-0 tabular-nums">{{ progress }}%</span>
             </div>
             <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-gray-100">
                 <div
@@ -101,7 +97,7 @@ const readyForReview = computed(
             </div>
         </div>
 
-        <div class="mt-3 flex items-center justify-between text-[11px]">
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px]">
             <span :class="isStale ? 'font-medium text-amber-700' : 'text-gray-400'" :title="card.stage_changed_at">
                 <template v-if="isStale">Stuck for {{ durationSince(card.stage_changed_at) }}</template>
                 <template v-else>{{ timeAgo(card.stage_changed_at) }}</template>

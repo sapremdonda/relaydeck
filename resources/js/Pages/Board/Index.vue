@@ -248,7 +248,7 @@ const TOAST_CLASSES = {
             </div>
         </template>
 
-        <div class="mx-auto max-w-screen-2xl px-4 py-6 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-screen-2xl px-4 py-6 sm:px-6 xl:px-8">
             <!-- First run -->
             <section v-if="!hasClients" class="glass mb-6 rounded-3xl p-6 sm:p-8">
                 <h2 class="text-lg font-semibold text-gray-900">Welcome to RelayDeck</h2>
@@ -302,25 +302,30 @@ const TOAST_CLASSES = {
                 <span v-else class="flex items-center gap-1.5 text-gray-500"><Icon name="check" class="h-4 w-4 text-emerald-600" />All caught up. Nothing needs your attention right now.</span>
             </div>
 
-            <div ref="scroller" class="flex gap-4 overflow-x-auto pb-4" :class="drag ? '' : 'snap-x snap-mandatory sm:snap-none'">
+            <div ref="scroller" class="grid grid-cols-1 gap-3 pb-4 md:grid-cols-3 lg:grid-cols-5 xl:gap-4">
                 <section
                     v-for="stage in store.stages"
                     :key="stage.value"
-                    class="glass-faint flex w-72 shrink-0 snap-start flex-col rounded-2xl transition xl:w-auto xl:min-w-[15rem] xl:flex-1"
+                    class="glass-faint flex min-w-0 flex-col rounded-2xl transition lg:min-h-[calc(100vh-19rem)]"
 :class="[COLUMN_RING[columnState(stage.value)], dropTarget?.stage === stage.value ? '!bg-indigo-50 ring-indigo-500' : '']"
                     :aria-label="`${stage.label} column`"
                     :data-stage="stage.value"
                 >
-                    <header class="flex items-center justify-between px-3 pb-2 pt-3" :title="stage.description">
-                        <div class="flex items-center gap-2">
+                    <header class="flex items-center justify-between gap-1.5 px-3 pb-2 pt-3 lg:px-2.5 xl:px-3" :title="stage.description">
+                        <div class="flex min-w-0 items-center gap-2 lg:gap-1.5 xl:gap-2">
                             <span class="h-2.5 w-2.5 rounded-full" :class="STAGE_ACCENT[stage.value]" />
-                            <h2 class="text-sm font-semibold text-gray-800">{{ stage.label }}</h2>
-                            <span class="rounded-full bg-surface px-2 text-xs font-medium text-gray-500 ring-1 ring-gray-200">
+                            <h2 class="truncate text-sm font-semibold text-gray-800 lg:text-[13px] xl:text-sm">{{ stage.label }}</h2>
+                            <span class="shrink-0 rounded-full bg-surface px-2 text-xs font-medium text-gray-500 ring-1 ring-gray-200">
                                 {{ store.countIn(stage.value) }}
                             </span>
                         </div>
-                        <span v-if="stage.guarded" class="text-[10px] font-medium uppercase tracking-wide text-gray-400" title="Requires a complete checklist">
-                            Guarded
+                        <span
+                            v-if="stage.guarded"
+                            class="shrink-0 text-gray-400"
+                            title="Guarded: cards can only enter when the checklist is complete"
+                        >
+                            <Icon name="lock" class="h-3.5 w-3.5" />
+                            <span class="sr-only">Guarded stage</span>
                         </span>
                     </header>
 
@@ -331,7 +336,7 @@ const TOAST_CLASSES = {
                         {{ store.guardWarning(draggingId, stage.value) }}
                     </p>
 
-                    <div class="flex min-h-[8rem] flex-1 flex-col gap-2 px-3 pb-3">
+                    <div class="flex min-h-[6rem] flex-1 flex-col gap-2 px-2.5 pb-2.5 xl:px-3 xl:pb-3">
                         <template v-for="card in visibleCards(stage.value)" :key="card.id">
                             <div
                                 v-if="dropTarget?.stage === stage.value && dropTarget.beforeId === card.id"
