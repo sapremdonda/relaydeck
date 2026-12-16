@@ -9,7 +9,7 @@ const { isDark, toggle } = useTheme();
         type="button"
         class="glass group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-fg transition active:scale-90"
         :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
-        :title="isDark ? 'Light mode' : 'Dark mode'"
+        :title="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
         @click="toggle"
     >
         <span class="relative flex h-[18px] w-[18px] items-center justify-center transition-transform duration-500 ease-out group-hover:rotate-[40deg]">

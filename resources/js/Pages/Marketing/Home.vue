@@ -71,9 +71,9 @@ const highlights = [
                             card moves to the next stage the moment it's ready.
                         </p>
                         <div class="mt-7 flex flex-wrap gap-3">
-                            <Link v-if="!page.props.auth.user" :href="route('register')" class="btn-primary !px-6 !py-3.5">Start free trial <Icon name="arrow-right" class="arrow h-4 w-4" /></Link>
-                            <Link v-else :href="route('board.index')" class="btn-primary !px-6 !py-3.5">Open your board <Icon name="arrow-right" class="arrow h-4 w-4" /></Link>
-                            <Link href="/how-it-works" class="btn-outline !px-6 !py-3.5">How it works</Link>
+                            <Link as="button" v-if="!page.props.auth.user" :href="route('register')" class="btn-primary !px-6 !py-3.5">Start free trial <Icon name="arrow-right" class="arrow h-4 w-4" /></Link>
+                            <Link as="button" v-else :href="route('board.index')" class="btn-primary !px-6 !py-3.5">Open your board <Icon name="arrow-right" class="arrow h-4 w-4" /></Link>
+                            <Link as="button" href="/how-it-works" class="btn-outline !px-6 !py-3.5">How it works</Link>
                         </div>
                         <p class="mt-4 font-mono text-[11px] uppercase tracking-wider text-gray-400">
                             {{ plan.trial_days }} days free · no card · then {{ plan.price }}/mo
@@ -109,7 +109,7 @@ const highlights = [
                     v-for="(item, index) in highlights"
                     :key="item.n"
                     v-reveal="index * 110"
-                    class="card-surface flex flex-col overflow-hidden transition duration-300 hover:border-indigo-300/60 hover:shadow-[0_30px_60px_-30px_rgb(23_19_15/0.35)]"
+                    class="card-surface flex flex-col overflow-hidden transition duration-300 hover:border-indigo-300/60 hover:shadow-[0_16px_32px_-18px_rgb(23_19_15/0.35)]"
                 >
                     <div class="flex min-h-[19rem] items-center justify-center border-b border-gray-200/50 p-6">
                         <component :is="item.demo" />
@@ -132,7 +132,7 @@ const highlights = [
                     <p class="mt-6 max-w-md leading-relaxed text-[#A39887]">
                         Every client follows the same strict path, so nothing is skipped and nobody wonders who has the baton.
                     </p>
-                    <Link href="/how-it-works" class="btn mt-8 border border-white/20 text-white hover:border-indigo-400 hover:bg-white/10">
+                    <Link as="button" href="/how-it-works" class="btn mt-8 border border-white/20 text-white hover:border-indigo-400 hover:bg-white/10">
                         Walk through it <Icon name="arrow-right" class="arrow h-4 w-4" />
                     </Link>
                 </div>
@@ -171,7 +171,7 @@ const highlights = [
                 <div v-reveal="{ delay: 120, variant: 'scale' }" class="relative mx-auto h-72 w-full max-w-sm">
                     <div class="glass-faint absolute inset-0 rotate-[-8deg] rounded-3xl" />
                     <div class="glass absolute inset-0 rotate-[-3deg] rounded-3xl" />
-                    <div class="absolute inset-0 flex flex-col justify-between rounded-3xl bg-indigo-600 p-8 text-white shadow-[0_30px_60px_-30px_rgb(201_70_26/0.8)] transition duration-500 hover:rotate-2">
+                    <div class="absolute inset-0 flex flex-col justify-between rounded-3xl bg-indigo-600 p-8 text-white shadow-[0_16px_32px_-18px_rgb(201_70_26/0.8)] transition duration-500 hover:rotate-2">
                         <p class="eyebrow text-white/70">{{ plan.name }}</p>
                         <div>
                             <p class="font-display text-7xl leading-none">{{ plan.price }}</p>

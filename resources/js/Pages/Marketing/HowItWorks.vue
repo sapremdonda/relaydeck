@@ -59,21 +59,35 @@ function onScroll() {
 
     const rect = el.getBoundingClientRect();
     const middle = window.innerHeight * 0.55;
-    progress.value = Math.min(1, Math.max(0, (middle - rect.top) / rect.height));
+    const next = Math.round(Math.min(1, Math.max(0, (middle - rect.top) / rect.height)) * 500) / 500;
+    if (next !== progress.value) progress.value = next;
 
+    let current = 0;
     stepEls.value.forEach((step, index) => {
-        if (step && step.getBoundingClientRect().top < middle) active.value = index;
+        if (step && step.getBoundingClientRect().top < middle) current = index;
     });
+    if (current !== active.value) active.value = current;
 }
+
+// Run the layout reads at most once per frame.
+let ticking = false;
+const scheduleScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+        ticking = false;
+        onScroll();
+    });
+};
 
 onMounted(() => {
     onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('scroll', scheduleScroll, { passive: true });
+    window.addEventListener('resize', scheduleScroll, { passive: true });
 });
 onBeforeUnmount(() => {
-    window.removeEventListener('scroll', onScroll);
-    window.removeEventListener('resize', onScroll);
+    window.removeEventListener('scroll', scheduleScroll);
+    window.removeEventListener('resize', scheduleScroll);
 });
 
 const roles = [
@@ -102,13 +116,13 @@ const roles = [
         <!-- Timeline -->
         <section ref="timeline" class="relative mx-auto mt-16 max-w-5xl px-5 sm:px-6">
             <div class="absolute bottom-0 left-[2.15rem] top-0 w-px bg-gray-200 sm:left-[2.4rem]" aria-hidden="true">
-                <div class="w-full origin-top bg-accent" :style="{ height: `${progress * 100}%` }" />
+                <div class="h-full w-full origin-top bg-accent will-change-transform" :style="{ transform: `scaleY(${progress})` }" />
             </div>
 
             <ol class="space-y-16">
                 <li v-for="(step, index) in steps" :key="step.stage" :ref="(el) => (stepEls[index] = el)" class="relative grid gap-6 pl-14 sm:pl-20 lg:grid-cols-5">
                     <span
-                        class="absolute left-[1.4rem] top-1 flex h-6 w-6 items-center justify-center rounded-full border-2 bg-paper transition-all duration-500 sm:left-[1.65rem]"
+                        class="absolute left-[1.4rem] top-1 flex h-6 w-6 items-center justify-center rounded-full border-2 bg-paper transition-[transform,border-color] duration-500 sm:left-[1.65rem]"
                         :class="index <= active ? 'scale-110 border-accent' : 'border-gray-300'"
                     >
                         <span class="h-2 w-2 rounded-full transition-colors duration-500" :class="index <= active ? step.dot : 'bg-gray-300'" />
@@ -123,7 +137,7 @@ const roles = [
                     </div>
 
                     <div v-reveal="120" class="lg:col-span-2">
-                        <div class="glass rounded-2xl p-5 transition duration-500" :class="index === active ? 'shadow-[0_20px_40px_-24px_rgb(238_90_42/0.55)]' : ''">
+                        <div class="glass rounded-2xl p-5 ring-1 transition-[--tw-ring-color] duration-500" :class="index === active ? 'ring-indigo-400/70' : 'ring-transparent'">
                             <p class="eyebrow text-gray-400">RelayDeck does</p>
                             <ul class="mt-3 space-y-2">
                                 <li v-for="item in step.auto" :key="item" class="flex items-start gap-2.5 text-sm text-gray-700">

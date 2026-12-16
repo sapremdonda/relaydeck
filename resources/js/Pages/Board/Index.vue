@@ -446,7 +446,7 @@ const TOAST_CLASSES = {
                     :class="TOAST_CLASSES[toast.type]"
                 >
                     <span>{{ toast.message }}</span>
-                    <button type="button" class="text-white/70 hover:text-white" aria-label="Dismiss" @click="store.dismissToast(toast.id)"><Icon name="x" class="h-4 w-4" /></button>
+                    <button type="button" class="text-white/70 hover:text-white" aria-label="Dismiss" title="Dismiss" @click="store.dismissToast(toast.id)"><Icon name="x" class="h-4 w-4" /></button>
                 </div>
             </TransitionGroup>
         </div>

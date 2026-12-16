@@ -52,7 +52,7 @@ const faqs = [
                 <!-- The card -->
                 <div v-reveal="{ variant: 'scale' }" class="relative lg:col-span-2">
                     <div class="glass-faint absolute inset-0 -rotate-3 rounded-3xl" aria-hidden="true" />
-                    <div class="relative flex h-full flex-col rounded-3xl bg-ink p-8 text-white ring-1 ring-transparent dark:ring-white/10 shadow-[0_40px_80px_-40px_rgb(23_19_15/0.7)] sm:p-10">
+                    <div class="relative flex h-full flex-col rounded-3xl bg-ink p-8 text-white ring-1 ring-transparent dark:ring-white/10 shadow-[0_18px_36px_-20px_rgb(23_19_15/0.7)] sm:p-10">
                         <div class="flex items-center justify-between">
                             <p class="eyebrow text-[#A39887]">{{ plan.name }}</p>
                             <span class="rounded-full bg-indigo-600 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider">Everything</span>
@@ -60,8 +60,8 @@ const faqs = [
                         <p class="mt-10 font-display text-8xl leading-none">{{ plan.price }}</p>
                         <p class="mt-3 text-[#A39887]">per workspace, per month</p>
                         <div class="mt-auto pt-10">
-                            <Link v-if="!page.props.auth.user" :href="route('register')" class="btn-primary w-full !py-4 !text-base">Start {{ plan.trial_days }}-day free trial <Icon name="arrow-right" class="arrow h-4 w-4" /></Link>
-                            <Link v-else :href="route('billing.show')" class="btn-primary w-full !py-4 !text-base">Go to billing <Icon name="arrow-right" class="arrow h-4 w-4" /></Link>
+                            <Link as="button" v-if="!page.props.auth.user" :href="route('register')" class="btn-primary w-full !py-4 !text-base">Start {{ plan.trial_days }}-day free trial <Icon name="arrow-right" class="arrow h-4 w-4" /></Link>
+                            <Link as="button" v-else :href="route('billing.show')" class="btn-primary w-full !py-4 !text-base">Go to billing <Icon name="arrow-right" class="arrow h-4 w-4" /></Link>
                             <p class="mt-4 text-center font-mono text-[11px] uppercase tracking-wider text-[#8C8172]">No card · cancel any time</p>
                         </div>
                     </div>

@@ -58,6 +58,7 @@ const showingNavigationDropdown = ref(false);
 
                         <div class="hidden gap-3 sm:ms-6 sm:flex sm:items-center">
                             <Link
+                                as="button"
                                 href="/"
                                 class="glass group inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-gray-600 transition hover:text-fg active:scale-95"
                             >

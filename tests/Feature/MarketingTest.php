@@ -68,3 +68,9 @@ test('every page links the favicon, touch icon and web manifest', function () {
     expect($manifest['name'])->toBe('RelayDeck')
         ->and(collect($manifest['icons'])->pluck('src')->every(fn ($src) => is_file(public_path(ltrim($src, '/')))))->toBeTrue();
 });
+
+test('the browser tab title is RelayDeck, including on error pages', function () {
+    $this->get('/')->assertSee('<title inertia>RelayDeck</title>', false);
+    $this->get('/this-page-does-not-exist')->assertNotFound()->assertSee('<title>RelayDeck</title>', false);
+    $this->get('/portal/'.str_repeat('a', 64))->assertNotFound()->assertSee('<title>RelayDeck</title>', false);
+});

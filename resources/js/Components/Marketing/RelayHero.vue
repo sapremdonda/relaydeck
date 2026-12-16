@@ -46,7 +46,7 @@ watch(step, (next, prev) => {
             <div class="flex items-center justify-between border-b border-gray-100 px-5 py-3">
                 <span class="eyebrow text-gray-400">Northwind Advisory / Onboarding</span>
                 <span class="flex items-center gap-2 font-mono text-[11px] text-gray-500">
-                    <span class="relative flex h-2 w-2"><span class="absolute h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" /><span class="h-2 w-2 rounded-full bg-emerald-500" /></span>
+                    <span class="h-2 w-2 animate-soft-pulse rounded-full bg-emerald-500" />
                     live
                 </span>
             </div>
@@ -66,9 +66,9 @@ watch(step, (next, prev) => {
 
                 <!-- The relayed card -->
                 <div
-                    class="absolute top-[7.9rem]"
-                    :class="instant ? 'opacity-0' : 'opacity-100 transition-[left,opacity] duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)]'"
-                    :style="{ left: `calc(1rem + ${step} * ((100% - 2rem - 3rem) / 5 + 0.75rem) + 0.625rem)`, width: 'calc((100% - 2rem - 3rem) / 5 - 1.25rem)' }"
+                    class="absolute left-[1.625rem] top-[7.9rem] will-change-transform"
+                    :class="instant ? 'opacity-0' : 'opacity-100 transition-[transform,opacity] duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)]'"
+                    :style="{ width: 'calc((100% - 2rem - 3rem) / 5 - 1.25rem)', transform: `translateX(calc(${step} * (100% + 2rem)))` }"
                 >
                     <div :key="step" class="rounded-lg border-2 border-accent bg-surface p-2.5 shadow-[0_14px_30px_-12px_rgb(238_90_42/0.55)] animate-settle">
                         <p class="truncate text-[12px] font-semibold text-fg">Sneha Iyer</p>

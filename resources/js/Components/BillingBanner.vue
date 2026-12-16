@@ -43,7 +43,7 @@ const banner = computed(() => {
         <div class="mx-auto flex max-w-screen-2xl flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2 text-center text-sm sm:px-6 lg:px-8">
             <span class="font-semibold">{{ banner.text }}</span>
             <span v-if="banner.extra" class="opacity-80">{{ banner.extra }}</span>
-            <Link v-if="banner.cta" :href="route('billing.show')" class="inline-flex items-center gap-1 rounded-full bg-white/90 px-3 py-0.5 text-xs font-semibold text-ink ring-1 ring-black/5 hover:bg-white">
+            <Link as="button" v-if="banner.cta" :href="route('billing.show')" class="inline-flex items-center gap-1 rounded-full bg-white/90 px-3 py-0.5 text-xs font-semibold text-ink ring-1 ring-black/5 hover:bg-white">
                 {{ banner.cta }} <Icon name="arrow-right" class="h-3.5 w-3.5" />
             </Link>
         </div>

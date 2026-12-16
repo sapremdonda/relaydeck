@@ -81,6 +81,10 @@ export default {
                     '60%': { transform: 'rotate(-6deg)' },
                     '80%': { transform: 'rotate(4deg)' },
                 },
+                'soft-pulse': {
+                    '0%, 100%': { opacity: '1' },
+                    '50%': { opacity: '0.35' },
+                },
                 settle: {
                     '0%': { boxShadow: '0 0 0 0 rgb(238 90 42 / 0.55)' },
                     '100%': { boxShadow: '0 0 0 10px rgb(238 90 42 / 0)' },
@@ -92,6 +96,7 @@ export default {
                 'pop-in': 'pop-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both',
                 wiggle: 'wiggle 0.9s ease-in-out',
                 settle: 'settle 0.9s ease-out',
+                'soft-pulse': 'soft-pulse 2.4s ease-in-out infinite',
             },
         },
     },

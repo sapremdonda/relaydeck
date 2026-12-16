@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { durationSince, hoursSince, timeAgo } from '@/Support/format';
+import { durationSince, formatDate, hoursSince, timeAgo } from '@/Support/format';
 
 const props = defineProps({
     card: { type: Object, required: true },
@@ -68,7 +68,7 @@ const readyForReview = computed(
             <span
                 v-if="checklist.rejected"
                 class="shrink-0 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 ring-1 ring-inset ring-rose-600/20"
-                :title="`${checklist.rejected} document(s) rejected`"
+                :title="`${checklist.rejected} ${checklist.rejected === 1 ? 'document was' : 'documents were'} rejected`"
             >
                 {{ checklist.rejected }}<span class="lg:hidden xl:inline"> rejected</span>
             </span>
@@ -98,7 +98,7 @@ const readyForReview = computed(
         </div>
 
         <div class="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px]">
-            <span :class="isStale ? 'font-medium text-amber-700' : 'text-gray-400'" :title="card.stage_changed_at">
+            <span :class="isStale ? 'font-medium text-amber-700' : 'text-gray-400'" :title="`In this stage since ${formatDate(card.stage_changed_at)}`">
                 <template v-if="isStale">Stuck for {{ durationSince(card.stage_changed_at) }}</template>
                 <template v-else>{{ timeAgo(card.stage_changed_at) }}</template>
             </span>

@@ -19,7 +19,11 @@ const nav = [
 const isActive = (href) => page.url === href || page.url.startsWith(`${href}?`) || page.url.startsWith(`${href}#`);
 const user = computed(() => page.props.auth.user);
 
-const onScroll = () => (scrolled.value = window.scrollY > 8);
+// Only touch reactive state when the value actually changes.
+const onScroll = () => {
+    const next = window.scrollY > 8;
+    if (next !== scrolled.value) scrolled.value = next;
+};
 onMounted(() => {
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -66,9 +70,9 @@ const year = new Date().getFullYear();
                     <ThemeToggle />
                     <template v-if="!user">
                         <Link :href="route('login')" class="hidden rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:text-fg sm:block">Log in</Link>
-                        <Link :href="route('register')" class="btn-primary hidden !py-2.5 sm:inline-flex">Start free trial <Icon name="arrow-right" class="arrow h-4 w-4" /></Link>
+                        <Link as="button" :href="route('register')" class="btn-primary hidden !py-2.5 sm:inline-flex">Start free trial <Icon name="arrow-right" class="arrow h-4 w-4" /></Link>
                     </template>
-                    <Link v-else :href="route('board.index')" class="btn-ink hidden !py-2.5 sm:inline-flex">Open board <Icon name="arrow-right" class="arrow h-4 w-4" /></Link>
+                    <Link as="button" v-else :href="route('board.index')" class="btn-ink hidden !py-2.5 sm:inline-flex">Open board <Icon name="arrow-right" class="arrow h-4 w-4" /></Link>
 
                     <button
                         type="button"
@@ -107,10 +111,10 @@ const year = new Date().getFullYear();
                     </ul>
                     <div class="mt-8 grid gap-3 animate-pop-in" style="animation-delay: 300ms">
                         <template v-if="!user">
-                            <Link :href="route('register')" class="btn-primary !py-3.5">Start free trial <Icon name="arrow-right" class="arrow h-4 w-4" /></Link>
-                            <Link :href="route('login')" class="btn-outline !py-3.5">Log in</Link>
+                            <Link as="button" :href="route('register')" class="btn-primary !py-3.5">Start free trial <Icon name="arrow-right" class="arrow h-4 w-4" /></Link>
+                            <Link as="button" :href="route('login')" class="btn-outline !py-3.5">Log in</Link>
                         </template>
-                        <Link v-else :href="route('board.index')" class="btn-ink !py-3.5">Open board <Icon name="arrow-right" class="arrow h-4 w-4" /></Link>
+                        <Link as="button" v-else :href="route('board.index')" class="btn-ink !py-3.5">Open board <Icon name="arrow-right" class="arrow h-4 w-4" /></Link>
                     </div>
                 </div>
             </Transition>
