@@ -124,6 +124,12 @@ const submit = () => {
                     Register
                 </PrimaryButton>
             </div>
+            <p class="mt-6 text-center text-xs text-gray-500">
+                Your free trial starts right away. No card needed.<br />
+                By creating an account you agree to the
+                <Link href="/terms" class="underline hover:text-gray-700">Terms</Link> and
+                <Link href="/privacy" class="underline hover:text-gray-700">Privacy Policy</Link>.
+            </p>
         </form>
     </GuestLayout>
 </template>

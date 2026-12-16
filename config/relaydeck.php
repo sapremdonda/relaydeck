@@ -17,6 +17,51 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Billing (Razorpay)
+    |--------------------------------------------------------------------------
+    |
+    | One plan with a free trial. Turn billing off for self-hosted installs
+    | and every workspace gets full access forever.
+    |
+    | Create the plan once with `php artisan relaydeck:razorpay-plan` and put
+    | the printed id in RAZORPAY_PLAN_ID. Amounts are in paise.
+    |
+    */
+
+    'billing' => [
+        'enabled' => (bool) env('RELAYDECK_BILLING', false),
+        'trial_days' => (int) env('RELAYDECK_TRIAL_DAYS', 14),
+        'plan' => [
+            'name' => env('RELAYDECK_PLAN_NAME', 'RelayDeck'),
+            'amount' => (int) env('RELAYDECK_PLAN_AMOUNT', 99900),
+            'currency' => env('RELAYDECK_PLAN_CURRENCY', 'INR'),
+            'interval' => 'monthly',
+        ],
+    ],
+
+    'razorpay' => [
+        'key_id' => env('RAZORPAY_KEY_ID'),
+        'key_secret' => env('RAZORPAY_KEY_SECRET'),
+        'webhook_secret' => env('RAZORPAY_WEBHOOK_SECRET'),
+        'plan_id' => env('RAZORPAY_PLAN_ID'),
+        'base_url' => env('RAZORPAY_BASE_URL', 'https://api.razorpay.com/v1'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Operator details (public pages, policies and e-mails)
+    |--------------------------------------------------------------------------
+    */
+
+    'operator' => [
+        'name' => env('RELAYDECK_OPERATOR_NAME', 'RelayDeck'),
+        'email' => env('RELAYDECK_SUPPORT_EMAIL', 'hello@example.com'),
+        'address' => env('RELAYDECK_OPERATOR_ADDRESS', ''),
+        'jurisdiction' => env('RELAYDECK_JURISDICTION', 'India'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Client Portal
     |--------------------------------------------------------------------------
     |

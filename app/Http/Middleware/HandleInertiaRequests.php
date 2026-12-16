@@ -35,11 +35,36 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user()?->only(['id', 'name', 'email', 'role', 'email_verified_at']),
                 'workspace' => fn () => $request->user()?->workspace?->only(['id', 'name']),
             ],
+            'billing' => fn () => $this->billingState($request),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
                 'invite_url' => fn () => $request->session()->get('invite_url'),
             ],
+        ];
+    }
+
+    /**
+     * Trial / subscription summary for the app-wide banner.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function billingState(Request $request): ?array
+    {
+        $workspace = $request->user()?->workspace;
+
+        if (! $workspace || ! config('relaydeck.billing.enabled')) {
+            return null;
+        }
+
+        $subscription = $workspace->currentSubscription();
+
+        return [
+            'has_access' => $workspace->hasAccess(),
+            'on_trial' => $workspace->onTrial(),
+            'trial_days_left' => $workspace->trialDaysLeft(),
+            'subscribed' => (bool) $subscription?->grantsAccess(),
+            'status' => $subscription?->status->value,
         ];
     }
 }

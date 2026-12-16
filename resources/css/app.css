@@ -1,3 +1,43 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    h1,
+    h2,
+    h3 {
+        @apply font-display tracking-tight;
+    }
+}
+
+@layer components {
+    /* Faint grid + soft glow used behind marketing and auth pages. */
+    .bg-grid {
+        background-image:
+            radial-gradient(ellipse 60% 45% at 50% 30%, rgb(11 90 124 / 0.10), transparent 70%),
+            radial-gradient(ellipse 35% 30% at 72% 55%, rgb(214 167 53 / 0.10), transparent 70%),
+            linear-gradient(to right, rgb(6 34 45 / 0.045) 1px, transparent 1px),
+            linear-gradient(to bottom, rgb(6 34 45 / 0.045) 1px, transparent 1px);
+        background-size: auto, auto, 64px 64px, 64px 64px;
+    }
+
+    .text-gradient {
+        @apply bg-gradient-to-r from-indigo-600 to-[#1A8FAE] bg-clip-text text-transparent;
+    }
+
+    .btn-primary {
+        @apply inline-flex items-center justify-center gap-2 rounded-full bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2;
+    }
+
+    .btn-ink {
+        @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2;
+    }
+
+    .btn-outline {
+        @apply inline-flex items-center justify-center gap-2 rounded-full border border-gray-300 bg-white/60 px-6 py-3 text-sm font-semibold text-gray-900 transition hover:border-gray-400 hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2;
+    }
+
+    .eyebrow {
+        @apply text-xs font-semibold uppercase tracking-[0.18em];
+    }
+}

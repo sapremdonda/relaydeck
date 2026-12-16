@@ -49,6 +49,8 @@ Every stage transition, upload, approval, rejection, reminder and link e-mail is
 - **Card drawer:** approve or reject files with a note, upload files you received another way, edit client details (a corrected e-mail re-sends the link), and see the full activity history.
 - **Portal preview:** team members can open a client's portal to see what they see, without it counting as the client's visit.
 - **Teams:** invite colleagues by e-mail or shareable link, remove members, and transfer ownership. A workspace is never left without an owner.
+- **Subscriptions:** a free trial, then one monthly plan through Razorpay, with read-only mode when a plan lapses.
+- **Public website:** home, pricing, contact, and terms, privacy and refund policies.
 
 ## Quick start
 
@@ -97,6 +99,9 @@ All settings live in [`config/relaydeck.php`](config/relaydeck.php) and can be o
 
 | Variable | Default | |
 |---|---|---|
+| `RELAYDECK_BILLING` | `false` | Turn on the trial and Razorpay subscriptions (see below) |
+| `RELAYDECK_TRIAL_DAYS` | 14 | Free trial length for new workspaces |
+| `RELAYDECK_PLAN_AMOUNT` | 99900 | Monthly price in paise; must match the Razorpay plan |
 | `RELAYDECK_VERIFY_EMAILS` | `true` | Require new sign-ups to confirm their e-mail (invited teammates are verified by the invite) |
 | `RELAYDECK_PORTAL_TOKEN_TTL_DAYS` | 30 | Portal link lifetime; extended whenever the link is re-sent |
 | `RELAYDECK_PORTAL_RATE_LIMIT` | 60 | Portal requests per minute per IP |
@@ -104,6 +109,54 @@ All settings live in [`config/relaydeck.php`](config/relaydeck.php) and can be o
 | `RELAYDECK_UPLOAD_MAX_KB` | 20480 | Max upload size |
 | `RELAYDECK_REMINDER_AFTER_HOURS` | 48 | When a `docs_pending` card counts as stuck |
 | `RELAYDECK_REMINDER_SEND_AT` | `09:00` | Daily reminder run time |
+
+## Running it as a paid service
+
+RelayDeck includes everything needed to sell it as a SaaS: a public website (home, pricing, contact), the policy pages
+payment gateways ask for (`/terms`, `/privacy`, `/refunds`), and subscription billing through
+[Razorpay](https://razorpay.com).
+
+**How billing works**
+
+- Every new workspace gets a free trial (`RELAYDECK_TRIAL_DAYS`, default 14). No card is needed.
+- The owner subscribes from **Billing** in the user menu, which opens Razorpay Checkout (UPI AutoPay, cards, net banking).
+  If they subscribe during the trial, the first charge is taken when the trial ends.
+- When a trial or subscription lapses, the board becomes **read-only**. Nothing is deleted, and client portals keep
+  accepting uploads.
+- Cancelling keeps access until the end of the paid month.
+- Webhooks keep the subscription status and payment history in sync. Owners are e-mailed when a payment fails, when
+  access is paused, and three days before their trial ends.
+- Set `RELAYDECK_BILLING=false` to switch all of this off for a self-hosted install.
+
+**Setting up Razorpay**
+
+1. Create a Razorpay account. Switch to **Test mode** and copy the key id and secret into `RAZORPAY_KEY_ID` and
+   `RAZORPAY_KEY_SECRET`.
+2. Enable **Subscriptions** for your account, then create the plan:
+
+   ```bash
+   php artisan relaydeck:razorpay-plan
+   ```
+
+   Put the printed id in `RAZORPAY_PLAN_ID`. Keep `RELAYDECK_PLAN_AMOUNT` the same as the plan's price.
+3. In **Settings → Webhooks**, add `https://your-domain/webhooks/razorpay` with a secret of your choice, saved as
+   `RAZORPAY_WEBHOOK_SECRET`. Select every `subscription.*` event. To test webhooks on your own computer, expose
+   `php artisan serve` through a tunnel such as `cloudflared` or `ngrok`.
+4. Fill in `RELAYDECK_OPERATOR_NAME`, `RELAYDECK_SUPPORT_EMAIL` and `RELAYDECK_OPERATOR_ADDRESS`. They appear on the
+   contact page and in the policies, which Razorpay reviews before activating live payments.
+5. When you're ready, switch to live keys, create the plan again in live mode, and update the webhook.
+
+> The terms, privacy and refund pages are a sensible starting point, not legal advice. Review them, or have them
+> reviewed, before taking real payments.
+
+**Production checklist**
+
+- `APP_ENV=production`, `APP_DEBUG=false`, HTTPS, and `APP_URL` set to your domain.
+- `RELAYDECK_VERIFY_EMAILS=true` and a real mail service (`MAIL_MAILER=smtp`, Postmark, SES…).
+- A queue worker kept running (e.g. Supervisor: `php artisan queue:work --tries=3`) and the scheduler cron entry above.
+- MySQL or PostgreSQL instead of SQLite, with daily backups of the database and of `storage/app/private`
+  (or `RELAYDECK_UPLOAD_DISK=s3`).
+- `npm run build`, then `php artisan config:cache route:cache view:cache` on each deploy.
 
 ## Architecture
 
@@ -115,6 +168,7 @@ app/
 │   ├── DocumentUploadService.php          store file → update item → reconcile stage
 │   ├── ChecklistService.php               add/remove items, approve/reject files
 │   ├── TeamService.php                    invitations, removal, ownership, account deletion
+│   └── Billing/                           RazorpayClient (API + signatures), BillingService (checkout, webhooks)
 │   └── ActivityLogger.php
 ├── Events/                ClientStageChanged, DocumentUploaded, ChecklistItemReviewed (all dispatched after commit)
 ├── Listeners/             QueuePortalInvitation, NotifyOwnerOfReadyForReview, NotifyClientOfRejectedDocument

@@ -33,6 +33,7 @@ class BoardController extends Controller
             'defaultChecklist' => config('relaydeck.default_checklist'),
             'focusClientId' => $request->integer('client') ?: null,
             'staleAfterHours' => config('relaydeck.reminders.stale_after_hours'),
+            'readOnly' => ! $user->workspace->hasAccess(),
             'can' => [
                 'force_transition' => $user->isWorkspaceOwner(),
             ],

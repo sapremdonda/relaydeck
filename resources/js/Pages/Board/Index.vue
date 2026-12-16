@@ -19,10 +19,13 @@ const props = defineProps({
     focusClientId: { type: Number, default: null },
     staleAfterHours: { type: Number, default: 48 },
     can: { type: Object, default: () => ({}) },
+    readOnly: { type: Boolean, default: false },
 });
 
 const store = useKanbanStore();
 const page = usePage();
+
+watch(() => props.readOnly, (value) => (store.readOnly = value), { immediate: true });
 
 // Re-hydrate whenever Inertia hands us fresh props (after create / delete).
 watch(() => props.clients, (clients) => store.hydrate(props.stages, clients), { immediate: true });
@@ -273,7 +276,7 @@ const TOAST_CLASSES = {
                             class="w-56 rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
                         />
                     </label>
-                    <PrimaryButton type="button" @click="showNewClient = true">New client</PrimaryButton>
+                    <PrimaryButton v-if="!readOnly" type="button" @click="showNewClient = true">New client</PrimaryButton>
                 </div>
             </div>
         </template>
@@ -304,7 +307,7 @@ const TOAST_CLASSES = {
                     </li>
                 </ol>
                 <div class="mt-6 flex flex-wrap items-center gap-4">
-                    <PrimaryButton type="button" @click="showNewClient = true">Add your first client</PrimaryButton>
+                    <PrimaryButton v-if="!readOnly" type="button" @click="showNewClient = true">Add your first client</PrimaryButton>
                     <Link :href="route('team.index')" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">or invite a teammate</Link>
                 </div>
             </section>
@@ -371,6 +374,7 @@ const TOAST_CLASSES = {
                             />
                             <KanbanCard
                                 :card="card"
+                                :read-only="readOnly"
                                 :pending="store.isPending(card.id)"
                                 :dragging="draggingId === card.id"
                                 :stale-after-hours="staleAfterHours"

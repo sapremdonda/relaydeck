@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import ApplicationLogo from '@/Components/ApplicationLogo.vue';
 import Dropdown from '@/Components/Dropdown.vue';
+import BillingBanner from '@/Components/BillingBanner.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
 import NavLink from '@/Components/NavLink.vue';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
@@ -12,7 +13,7 @@ const showingNavigationDropdown = ref(false);
 
 <template>
     <div>
-        <div class="min-h-screen bg-gray-100">
+        <div class="min-h-screen bg-gray-50">
             <nav
                 class="border-b border-gray-100 bg-white"
             >
@@ -85,6 +86,12 @@ const showingNavigationDropdown = ref(false);
                                             :href="route('profile.edit')"
                                         >
                                             Profile
+                                        </DropdownLink>
+                                        <DropdownLink
+                                            v-if="$page.props.billing"
+                                            :href="route('billing.show')"
+                                        >
+                                            Billing
                                         </DropdownLink>
                                         <DropdownLink
                                             :href="route('logout')"
@@ -185,6 +192,12 @@ const showingNavigationDropdown = ref(false);
                                 Profile
                             </ResponsiveNavLink>
                             <ResponsiveNavLink
+                                v-if="$page.props.billing"
+                                :href="route('billing.show')"
+                            >
+                                Billing
+                            </ResponsiveNavLink>
+                            <ResponsiveNavLink
                                 :href="route('logout')"
                                 method="post"
                                 as="button"
@@ -195,6 +208,8 @@ const showingNavigationDropdown = ref(false);
                     </div>
                 </div>
             </nav>
+
+            <BillingBanner />
 
             <!-- Page Heading -->
             <header

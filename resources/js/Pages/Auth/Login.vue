@@ -96,5 +96,10 @@ const submit = () => {
                 </PrimaryButton>
             </div>
         </form>
+
+        <p class="mt-6 border-t border-gray-100 pt-5 text-center text-sm text-gray-500">
+            New to RelayDeck?
+            <Link :href="route('register')" class="font-semibold text-indigo-600 hover:text-indigo-500">Start a free trial</Link>
+        </p>
     </GuestLayout>
 </template>

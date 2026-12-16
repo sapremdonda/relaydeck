@@ -15,12 +15,20 @@ class Workspace extends Model
     /** @use HasFactory<WorkspaceFactory> */
     use HasFactory;
 
-    protected $fillable = ['name', 'slug', 'owner_id'];
+    protected $fillable = ['name', 'slug', 'owner_id', 'trial_ends_at'];
+
+    protected function casts(): array
+    {
+        return [
+            'trial_ends_at' => 'datetime',
+        ];
+    }
 
     protected static function booted(): void
     {
         static::creating(function (Workspace $workspace) {
             $workspace->slug ??= static::uniqueSlug($workspace->name);
+            $workspace->trial_ends_at ??= now()->addDays(config('relaydeck.billing.trial_days'));
         });
     }
 
@@ -73,6 +81,56 @@ class Workspace extends Model
     public function clients(): HasMany
     {
         return $this->hasMany(Client::class);
+    }
+
+    // ---------------------------------------------------------------------
+    // Billing
+    // ---------------------------------------------------------------------
+
+    public function onTrial(): bool
+    {
+        return $this->trial_ends_at !== null && $this->trial_ends_at->isFuture();
+    }
+
+    public function trialDaysLeft(): int
+    {
+        return $this->onTrial() ? (int) ceil(now()->diffInHours($this->trial_ends_at) / 24) : 0;
+    }
+
+    /**
+     * The newest subscription that has not been abandoned at checkout.
+     */
+    public function currentSubscription(): ?Subscription
+    {
+        return $this->subscriptions()
+            ->where('status', '!=', 'created')
+            ->latest('id')
+            ->first();
+    }
+
+    /**
+     * Whether the team may use the board: billing is off, the trial is
+     * running, or a subscription covers today.
+     */
+    public function hasAccess(): bool
+    {
+        if (! config('relaydeck.billing.enabled')) {
+            return true;
+        }
+
+        return $this->onTrial() || (bool) $this->currentSubscription()?->grantsAccess();
+    }
+
+    /** @return HasMany<Subscription, $this> */
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+    /** @return HasMany<Payment, $this> */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
     }
 
     /** @return HasMany<WorkspaceInvitation, $this> */

@@ -38,6 +38,9 @@ export const useKanbanStore = defineStore('kanban', () => {
     const toasts = ref([]);
     let toastSeq = 0;
 
+    /** True when the workspace's trial or subscription has lapsed. */
+    const readOnly = ref(false);
+
     // -----------------------------------------------------------------
     // Getters
     // -----------------------------------------------------------------
@@ -159,6 +162,11 @@ export const useKanbanStore = defineStore('kanban', () => {
     async function moveCard(id, toStage, toIndex = null, { forceOverride = false, reason = null } = {}) {
         const card = cards.value[id];
         if (!card || pending.value[id]) return { ok: false };
+
+        if (readOnly.value) {
+            lastError.value = { code: 'subscription_required', message: 'The board is read-only until the workspace is subscribed.', clientId: id, to: toStage, blockers: [], canForce: false };
+            return { ok: false, error: lastError.value };
+        }
 
         const origin = locate(id);
         if (!origin) return { ok: false };
@@ -396,6 +404,7 @@ export const useKanbanStore = defineStore('kanban', () => {
         detailBusy,
         lastError,
         toasts,
+        readOnly,
         // getters
         stageMap,
         cardsIn,
