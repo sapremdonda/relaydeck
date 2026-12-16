@@ -42,6 +42,13 @@ const showingNavigationDropdown = ref(false);
                                 >
                                     Onboarding board
                                 </NavLink>
+                                <NavLink
+                                    v-if="$page.props.auth.workspace"
+                                    :href="route('team.index')"
+                                    :active="route().current('team.index')"
+                                >
+                                    Team
+                                </NavLink>
                             </div>
                         </div>
 
@@ -148,6 +155,13 @@ const showingNavigationDropdown = ref(false);
                             :active="route().current('board.index')"
                         >
                             Onboarding board
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            v-if="$page.props.auth.workspace"
+                            :href="route('team.index')"
+                            :active="route().current('team.index')"
+                        >
+                            Team
                         </ResponsiveNavLink>
                     </div>
 

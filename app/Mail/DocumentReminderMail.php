@@ -23,6 +23,8 @@ class DocumentReminderMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
+            from: $this->client->workspace->senderAddress(),
+            replyTo: $this->client->workspace->replyToAddresses(),
             subject: sprintf('Reminder: %d %s still needed by %s', $this->outstanding->count(), $this->outstanding->count() === 1 ? 'document' : 'documents', $this->client->workspace->name),
         );
     }

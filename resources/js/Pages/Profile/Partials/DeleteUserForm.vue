@@ -5,9 +5,10 @@ import InputLabel from '@/Components/InputLabel.vue';
 import Modal from '@/Components/Modal.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
-import { useForm } from '@inertiajs/vue3';
+import { useForm, usePage } from '@inertiajs/vue3';
 import { nextTick, ref } from 'vue';
 
+const page = usePage();
 const confirmingUserDeletion = ref(false);
 const passwordInput = ref(null);
 
@@ -49,6 +50,12 @@ const closeModal = () => {
                 Once your account is deleted, all of its resources and data will
                 be permanently deleted. Before deleting your account, please
                 download any data or information that you wish to retain.
+            </p>
+            <p
+                v-if="page.props.deletionWarning"
+                class="mt-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800"
+            >
+                {{ page.props.deletionWarning }}
             </p>
         </header>
 

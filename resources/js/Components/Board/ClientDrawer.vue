@@ -27,6 +27,7 @@ watch(
         rejecting.value = null;
         rejectNote.value = '';
         showAddItem.value = false;
+        editing.value = false;
         tab.value = 'checklist';
     },
 );
@@ -95,6 +96,38 @@ function deleteClient() {
     });
 }
 
+// Editing client details
+const editing = ref(false);
+const editForm = ref({});
+
+function startEdit() {
+    const { name, company_name, email, phone, notes } = client.value;
+    editForm.value = { name, company_name, email, phone, notes, resend_link: true };
+    editing.value = true;
+}
+
+const emailChanged = computed(() => editing.value && editForm.value.email?.trim().toLowerCase() !== client.value?.email.toLowerCase());
+
+async function saveEdit() {
+    const result = await store.updateClient(editForm.value);
+    if (result.ok) editing.value = false;
+}
+
+// Uploading on the client's behalf
+const uploadingItem = ref(null);
+const uploadProgress = ref(0);
+
+async function onTeamUpload(item, event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    uploadingItem.value = item.id;
+    uploadProgress.value = 0;
+    await store.uploadItem(item.id, file, (p) => (uploadProgress.value = p));
+    uploadingItem.value = null;
+}
+
 const ACTOR_DOT = { user: 'bg-indigo-500', client: 'bg-amber-500', system: 'bg-gray-400' };
 </script>
 
@@ -145,6 +178,16 @@ const ACTOR_DOT = { user: 'bg-indigo-500', client: 'bg-amber-500', system: 'bg-g
                                     <span v-if="client.phone"> · {{ client.phone }}</span>
                                 </p>
                             </div>
+                            <div class="flex shrink-0 items-center gap-1">
+                            <a
+                                :href="client.portal.url"
+                                target="_blank"
+                                rel="noopener"
+                                class="rounded-md px-2 py-1 text-xs font-medium text-indigo-600 hover:bg-indigo-50"
+                                title="Open the client's portal in a new tab. Your visit is not recorded as the client's."
+                            >
+                                Preview portal ↗
+                            </a>
                             <button
                                 type="button"
                                 class="rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
@@ -153,6 +196,7 @@ const ACTOR_DOT = { user: 'bg-indigo-500', client: 'bg-amber-500', system: 'bg-g
                             >
                                 <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" /></svg>
                             </button>
+                            </div>
                         </div>
 
                         <!-- Stage moves: keyboard / touch friendly alternative to drag-and-drop -->
@@ -261,6 +305,16 @@ const ACTOR_DOT = { user: 'bg-indigo-500', client: 'bg-amber-500', system: 'bg-g
                                     >
                                         Reject
                                     </button>
+                                    <label
+                                        v-if="item.status !== 'approved'"
+                                        class="cursor-pointer rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50"
+                                        :class="{ 'pointer-events-none opacity-60': uploadingItem !== null }"
+                                        :title="'Attach a file you received from the client another way (e-mail, WhatsApp, in person)'"
+                                    >
+                                        <template v-if="uploadingItem === item.id">Uploading {{ uploadProgress }}%</template>
+                                        <template v-else>{{ item.document ? 'Replace file' : 'Upload for client' }}</template>
+                                        <input type="file" class="sr-only" :disabled="uploadingItem !== null" @change="onTeamUpload(item, $event)" />
+                                    </label>
                                     <button type="button" class="ml-auto text-xs text-gray-400 hover:text-rose-600" @click="removeItem(item)">
                                         Remove
                                     </button>
@@ -334,6 +388,60 @@ const ACTOR_DOT = { user: 'bg-indigo-500', client: 'bg-amber-500', system: 'bg-g
                         <!-- Details -->
                         <section v-else class="space-y-6">
                             <div>
+                                <div class="flex items-center justify-between">
+                                    <h3 class="text-xs font-semibold uppercase tracking-wide text-gray-500">Client details</h3>
+                                    <button v-if="!editing" type="button" class="text-xs font-medium text-indigo-600 hover:text-indigo-500" @click="startEdit">Edit</button>
+                                </div>
+
+                                <form v-if="editing" class="mt-3 space-y-3" @submit.prevent="saveEdit">
+                                    <div class="grid gap-3 sm:grid-cols-2">
+                                        <label class="block text-xs text-gray-600">Contact name
+                                            <input v-model="editForm.name" required maxlength="120" class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500" />
+                                        </label>
+                                        <label class="block text-xs text-gray-600">Company
+                                            <input v-model="editForm.company_name" maxlength="160" class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500" />
+                                        </label>
+                                        <label class="block text-xs text-gray-600">E-mail
+                                            <input v-model="editForm.email" type="email" required maxlength="190" class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500" />
+                                        </label>
+                                        <label class="block text-xs text-gray-600">Phone
+                                            <input v-model="editForm.phone" type="tel" maxlength="50" class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500" />
+                                        </label>
+                                    </div>
+                                    <label class="block text-xs text-gray-600">Internal notes
+                                        <textarea v-model="editForm.notes" rows="3" maxlength="5000" class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500" />
+                                    </label>
+                                    <label v-if="emailChanged && client.checklist_open" class="flex items-center gap-2 text-xs text-gray-700">
+                                        <input v-model="editForm.resend_link" type="checkbox" class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />
+                                        Send the portal link to the new address
+                                    </label>
+                                    <div class="flex justify-end gap-2">
+                                        <button type="button" class="rounded-md px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100" @click="editing = false">Cancel</button>
+                                        <button type="submit" class="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500">Save</button>
+                                    </div>
+                                </form>
+
+                                <dl v-else class="mt-3 grid grid-cols-2 gap-4 text-sm">
+                                    <div>
+                                        <dt class="text-xs text-gray-500">Contact</dt>
+                                        <dd class="text-gray-800">{{ client.name }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-xs text-gray-500">Company</dt>
+                                        <dd class="text-gray-800">{{ client.company_name || '—' }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-xs text-gray-500">E-mail</dt>
+                                        <dd class="truncate text-gray-800"><a :href="`mailto:${client.email}`" class="hover:text-indigo-600">{{ client.email }}</a></dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-xs text-gray-500">Phone</dt>
+                                        <dd class="text-gray-800">{{ client.phone || '—' }}</dd>
+                                    </div>
+                                </dl>
+                            </div>
+
+                            <div>
                                 <h3 class="text-xs font-semibold uppercase tracking-wide text-gray-500">Client portal link</h3>
                                 <div class="mt-2 flex gap-2">
                                     <input :value="client.portal.url" readonly class="block w-full truncate rounded-md border-gray-300 bg-gray-50 text-xs text-gray-600" @focus="$event.target.select()" />
@@ -354,7 +462,7 @@ const ACTOR_DOT = { user: 'bg-indigo-500', client: 'bg-amber-500', system: 'bg-g
                                 </div>
                             </div>
 
-                            <div v-if="client.notes">
+                            <div v-if="client.notes && !editing">
                                 <h3 class="text-xs font-semibold uppercase tracking-wide text-gray-500">Notes</h3>
                                 <p class="mt-2 whitespace-pre-line text-sm text-gray-700">{{ client.notes }}</p>
                             </div>

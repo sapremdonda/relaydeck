@@ -4,6 +4,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Team accounts
+    |--------------------------------------------------------------------------
+    |
+    | Require new sign-ups to confirm their e-mail address before using the
+    | board. Keep this on in production. People who join through a team
+    | invitation are verified automatically.
+    |
+    */
+
+    'verify_emails' => (bool) env('RELAYDECK_VERIFY_EMAILS', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Client Portal
     |--------------------------------------------------------------------------
     |

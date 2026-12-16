@@ -20,12 +20,22 @@ class PortalController extends Controller
         $client = $request->attributes->get(ResolvePortalClient::ATTRIBUTE);
         $token = $client->portal_token;
 
-        $state->recordPortalVisit($client);
+        // Team members opening the link see exactly what the client sees, but
+        // their visit must not count as "the client opened the portal".
+        $previewer = $request->user()?->belongsToWorkspace((int) $client->workspace_id) ? $request->user() : null;
+
+        if (! $previewer) {
+            $state->recordPortalVisit($client);
+        }
+
+        $contact = $client->workspace->owner;
 
         $items = $client->checklistItems()->with('currentDocument')->get();
 
         return Inertia::render('Portal/Show', [
             'workspace' => ['name' => $client->workspace->name],
+            'contact' => $contact ? ['name' => $contact->name, 'email' => $contact->email] : null,
+            'preview' => $previewer ? ['name' => $previewer->name, 'board_url' => route('board.index', ['client' => $client->id])] : null,
             'client' => [
                 'name' => $client->name,
                 'company_name' => $client->company_name,

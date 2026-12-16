@@ -324,6 +324,26 @@ export const useKanbanStore = defineStore('kanban', () => {
             'Checklist item removed.',
         );
 
+    const updateClient = (payload) =>
+        runDetailAction(
+            () => axios.patch(route('board.clients.update', activeClientId.value), payload),
+            'Client details saved.',
+        );
+
+    /** Upload a file on the client's behalf. `onProgress` receives 0–100. */
+    const uploadItem = (itemId, file, onProgress = () => {}) => {
+        const data = new FormData();
+        data.append('file', file);
+
+        return runDetailAction(
+            () =>
+                axios.post(route('board.items.upload', [activeClientId.value, itemId]), data, {
+                    onUploadProgress: (event) => event.total && onProgress(Math.round((event.loaded / event.total) * 100)),
+                }),
+            `"${file.name}" uploaded.`,
+        );
+    };
+
     const resendPortalLink = (rotate = false) =>
         runDetailAction(
             () => axios.post(route('board.clients.portal-link', activeClientId.value), { rotate }),
@@ -395,6 +415,8 @@ export const useKanbanStore = defineStore('kanban', () => {
         rejectItem,
         addItem,
         removeItem,
+        updateClient,
+        uploadItem,
         resendPortalLink,
         notify,
         dismissToast,

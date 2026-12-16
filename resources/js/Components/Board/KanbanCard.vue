@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { hoursSince, timeAgo } from '@/Support/format';
+import { durationSince, hoursSince, timeAgo } from '@/Support/format';
 
 const props = defineProps({
     card: { type: Object, required: true },
@@ -97,7 +97,8 @@ const readyForReview = computed(
 
         <div class="mt-3 flex items-center justify-between text-[11px]">
             <span :class="isStale ? 'font-medium text-amber-700' : 'text-gray-400'" :title="card.stage_changed_at">
-                <template v-if="isStale">Stuck </template>{{ timeAgo(card.stage_changed_at) }}
+                <template v-if="isStale">Stuck for {{ durationSince(card.stage_changed_at) }}</template>
+                <template v-else>{{ timeAgo(card.stage_changed_at) }}</template>
             </span>
             <span v-if="card.stage === 'invited'" class="text-gray-400">
                 {{ card.portal_last_viewed_at ? 'Portal opened' : 'Not opened yet' }}

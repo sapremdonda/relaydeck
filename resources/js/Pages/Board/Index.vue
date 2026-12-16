@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { Head, usePage } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Modal from '@/Components/Modal.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
@@ -9,7 +9,7 @@ import ClientDrawer from '@/Components/Board/ClientDrawer.vue';
 import KanbanCard from '@/Components/Board/KanbanCard.vue';
 import NewClientModal from '@/Components/Board/NewClientModal.vue';
 import { useKanbanStore } from '@/Stores/useKanbanStore';
-import { STAGE_ACCENT } from '@/Support/format';
+import { STAGE_ACCENT, hoursSince } from '@/Support/format';
 
 const props = defineProps({
     workspace: { type: Object, required: true },
@@ -34,8 +34,56 @@ watch(() => props.clients, (clients) => store.hydrate(props.stages, clients), { 
 const search = ref('');
 const needle = computed(() => search.value.trim().toLowerCase());
 
+// ---------------------------------------------------------------------
+// "Needs attention" quick filters
+// ---------------------------------------------------------------------
+
+const ATTENTION = [
+    {
+        key: 'review',
+        label: 'Waiting for your review',
+        tone: 'sky',
+        test: (card) => card.stage === 'under_review' && card.checklist.required_approved < card.checklist.required_total,
+    },
+    {
+        key: 'stuck',
+        label: 'Stuck on documents',
+        tone: 'amber',
+        test: (card) => card.stage === 'docs_pending' && hoursSince(card.stage_changed_at) >= props.staleAfterHours,
+    },
+    {
+        key: 'rejected',
+        label: 'Waiting on a re-upload',
+        tone: 'rose',
+        test: (card) => card.checklist.rejected > 0 && !['approved', 'live'].includes(card.stage),
+    },
+];
+
+const TONE = {
+    sky: { idle: 'bg-sky-50 text-sky-800 ring-sky-600/20 hover:bg-sky-100', active: 'bg-sky-600 text-white ring-sky-600' },
+    amber: { idle: 'bg-amber-50 text-amber-800 ring-amber-600/20 hover:bg-amber-100', active: 'bg-amber-500 text-white ring-amber-500' },
+    rose: { idle: 'bg-rose-50 text-rose-800 ring-rose-600/20 hover:bg-rose-100', active: 'bg-rose-600 text-white ring-rose-600' },
+};
+
+const activeFilter = ref(null);
+const allCards = computed(() => Object.values(store.cards));
+const attention = computed(() =>
+    ATTENTION.map((filter) => ({ ...filter, count: allCards.value.filter(filter.test).length })),
+);
+const hasClients = computed(() => allCards.value.length > 0);
+
+function toggleFilter(key) {
+    activeFilter.value = activeFilter.value === key ? null : key;
+}
+
 function visibleCards(stage) {
-    const cards = store.cardsIn(stage);
+    let cards = store.cardsIn(stage);
+
+    if (activeFilter.value) {
+        const filter = ATTENTION.find((f) => f.key === activeFilter.value);
+        cards = cards.filter(filter.test);
+    }
+
     if (!needle.value) return cards;
 
     return cards.filter((card) =>
@@ -231,6 +279,59 @@ const TOAST_CLASSES = {
         </template>
 
         <div class="mx-auto max-w-screen-2xl px-4 py-6 sm:px-6 lg:px-8">
+            <!-- First run -->
+            <section v-if="!hasClients" class="mb-6 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-gray-200 sm:p-8">
+                <h2 class="text-lg font-semibold text-gray-900">Welcome to RelayDeck 👋</h2>
+                <p class="mt-1 max-w-2xl text-sm text-gray-600">
+                    Add a client and they'll get a private link to upload the documents you need. No account or password required on their side.
+                    The board below then keeps itself up to date as they go.
+                </p>
+                <ol class="mt-5 grid gap-4 text-sm sm:grid-cols-3">
+                    <li class="rounded-lg bg-gray-50 p-4">
+                        <span class="text-xs font-semibold text-indigo-600">1</span>
+                        <p class="mt-1 font-medium text-gray-900">Add a client</p>
+                        <p class="mt-0.5 text-gray-600">Choose which documents to request. Mark the ones that are required.</p>
+                    </li>
+                    <li class="rounded-lg bg-gray-50 p-4">
+                        <span class="text-xs font-semibold text-indigo-600">2</span>
+                        <p class="mt-1 font-medium text-gray-900">They upload</p>
+                        <p class="mt-0.5 text-gray-600">From any device. RelayDeck sends a reminder if they go quiet for 48 hours.</p>
+                    </li>
+                    <li class="rounded-lg bg-gray-50 p-4">
+                        <span class="text-xs font-semibold text-indigo-600">3</span>
+                        <p class="mt-1 font-medium text-gray-900">You review</p>
+                        <p class="mt-0.5 text-gray-600">The card lands in Under Review by itself. Approve each file, or reject it with a note.</p>
+                    </li>
+                </ol>
+                <div class="mt-6 flex flex-wrap items-center gap-4">
+                    <PrimaryButton type="button" @click="showNewClient = true">Add your first client</PrimaryButton>
+                    <Link :href="route('team.index')" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">or invite a teammate</Link>
+                </div>
+            </section>
+
+            <!-- Needs attention -->
+            <div v-else class="mb-4 flex flex-wrap items-center gap-2 text-sm">
+                <template v-if="attention.some((a) => a.count) || activeFilter">
+                    <span class="mr-1 text-gray-500">Needs attention:</span>
+                    <template v-for="item in attention" :key="item.key">
+                        <button
+                            v-if="item.count || activeFilter === item.key"
+                            type="button"
+                            class="rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset transition"
+                            :class="activeFilter === item.key ? TONE[item.tone].active : TONE[item.tone].idle"
+                            :aria-pressed="activeFilter === item.key"
+                            @click="toggleFilter(item.key)"
+                        >
+                            {{ item.count }} {{ item.label.toLowerCase() }}
+                        </button>
+                    </template>
+                    <button v-if="activeFilter" type="button" class="ml-1 text-xs text-gray-500 underline hover:text-gray-700" @click="activeFilter = null">
+                        Show all
+                    </button>
+                </template>
+                <span v-else class="text-gray-500">✓ All caught up. Nothing needs your attention right now.</span>
+            </div>
+
             <div class="flex snap-x gap-4 overflow-x-auto pb-4">
                 <section
                     v-for="stage in store.stages"
@@ -288,7 +389,7 @@ const TOAST_CLASSES = {
                             v-if="!visibleCards(stage.value).length"
                             class="flex flex-1 items-center justify-center rounded-lg border border-dashed border-gray-200 p-4 text-center text-xs text-gray-400"
                         >
-                            {{ needle ? 'No matches' : stage.description }}
+                            {{ needle || activeFilter ? 'No matches' : stage.description }}
                         </p>
                     </div>
                 </section>

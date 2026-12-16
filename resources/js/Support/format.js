@@ -22,6 +22,16 @@ export function timeAgo(iso) {
     return 'just now';
 }
 
+/** Elapsed time as a plain duration, e.g. "3 days" or "5 hours". */
+export function durationSince(iso) {
+    const hours = hoursSince(iso);
+    if (hours >= 48) return `${Math.floor(hours / 24)} days`;
+    if (hours >= 24) return '1 day';
+    if (hours >= 1) return `${Math.floor(hours)} ${Math.floor(hours) === 1 ? 'hour' : 'hours'}`;
+
+    return 'under an hour';
+}
+
 export function hoursSince(iso) {
     if (!iso) return 0;
     return (Date.now() - new Date(iso).getTime()) / 36e5;

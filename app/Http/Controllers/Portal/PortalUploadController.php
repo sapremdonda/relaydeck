@@ -22,11 +22,15 @@ class PortalUploadController extends Controller
 
         $checklistItem->setRelation('client', $client);
 
+        // A signed-in team member previewing the portal uploads as themselves.
+        $member = $request->user()?->belongsToWorkspace((int) $client->workspace_id) ? $request->user() : null;
+
         $document = $uploads->upload(
             $checklistItem,
             $request->file('file'),
-            ActorType::Client,
-            ip: $request->ip(),
+            $member ? ActorType::User : ActorType::Client,
+            $member,
+            $request->ip(),
         );
 
         return redirect()->route('portal.show', ['token' => $client->portal_token])->with('success', sprintf('Thanks! "%s" was uploaded.', $document->original_name));

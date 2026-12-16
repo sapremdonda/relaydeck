@@ -243,7 +243,7 @@ class ClientOnboardingStateService
             }
 
             if ($locked->stage === ClientStage::DocsPending && $this->isReadyForReview($locked)) {
-                $this->transition($locked, ClientStage::UnderReview, actorType: ActorType::System, context: ['trigger' => 'checklist_complete']);
+                $this->transition($locked, ClientStage::UnderReview, actor: $actor, actorType: ActorType::System, context: ['trigger' => 'checklist_complete']);
             } elseif ($locked->stage === ClientStage::UnderReview && ! $locked->hasAllRequiredUploads()) {
                 $this->transition($locked, ClientStage::DocsPending, actor: $actor, actorType: ActorType::System, context: ['trigger' => 'checklist_reopened']);
             }

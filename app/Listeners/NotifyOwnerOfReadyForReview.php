@@ -3,6 +3,7 @@
 namespace App\Listeners;
 
 use App\Enums\ActivityEvent;
+use App\Enums\ActorType;
 use App\Enums\ClientStage;
 use App\Events\ClientStageChanged;
 use App\Notifications\ClientReadyForReview;
@@ -25,7 +26,7 @@ class NotifyOwnerOfReadyForReview
             return;
         }
 
-        $owner->notify(new ClientReadyForReview($event->client, automatic: $event->actor === null));
+        $owner->notify(new ClientReadyForReview($event->client, automatic: $event->actorType === ActorType::System));
 
         $this->activity->log(
             $event->client,

@@ -20,6 +20,8 @@ class DocumentRejectedMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
+            from: $this->client->workspace->senderAddress(),
+            replyTo: $this->client->workspace->replyToAddresses(),
             subject: sprintf('Action needed: please re-upload "%s"', $this->item->title),
         );
     }

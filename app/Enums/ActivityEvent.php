@@ -5,6 +5,7 @@ namespace App\Enums;
 enum ActivityEvent: string
 {
     case ClientCreated = 'client_created';
+    case ClientUpdated = 'client_updated';
     case StageTransitioned = 'stage_transitioned';
     case PortalOpened = 'portal_opened';
     case PortalLinkSent = 'portal_link_sent';

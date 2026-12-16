@@ -10,6 +10,8 @@ const props = defineProps({
     items: { type: Array, required: true },
     progress: { type: Object, required: true },
     uploads: { type: Object, required: true },
+    contact: { type: Object, default: null },
+    preview: { type: Object, default: null },
 });
 
 const page = usePage();
@@ -133,6 +135,16 @@ function actionLabel(item) {
                 </div>
             </div>
         </header>
+
+        <div v-if="preview" class="bg-amber-100 text-amber-900">
+            <div class="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm">
+                <span>
+                    <strong>Preview:</strong> this is exactly what {{ client.name }} sees. Your visit isn't recorded as theirs,
+                    and anything you upload here is logged under your name.
+                </span>
+                <a :href="preview.board_url" class="font-semibold underline">Back to board</a>
+            </div>
+        </div>
 
         <main class="mx-auto max-w-2xl px-4 pb-16 pt-6">
             <!-- Flash -->
@@ -258,6 +270,11 @@ function actionLabel(item) {
             <p class="mt-8 text-center text-xs text-gray-400">
                 Accepted formats: {{ uploads.extensions.join(', ').toUpperCase() }} · up to {{ maxMb }} MB per file.<br />
                 This page is private to you. Please don't share the link.
+            </p>
+
+            <p v-if="contact" class="mt-4 text-center text-sm text-gray-500">
+                Questions? Contact {{ contact.name }} at
+                <a :href="`mailto:${contact.email}`" class="font-medium text-indigo-600 hover:text-indigo-500">{{ contact.email }}</a>
             </p>
         </main>
     </div>

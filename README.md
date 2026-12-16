@@ -41,6 +41,15 @@ bypass the guard with `force_override`. The override and its reason are written 
 
 Every stage transition, upload, approval, rejection, reminder and link e-mail is recorded in `activity_logs`.
 
+## Features
+
+- **Five-stage Kanban board** with drag-and-drop, guarded transitions and an owner-only override.
+- **A "needs attention" bar** that filters the board to cards waiting for your review, stuck on documents, or waiting on a re-upload.
+- **Passwordless client portal** that works well on phones. Clients see who to contact, and their replies go to the workspace owner.
+- **Card drawer:** approve or reject files with a note, upload files you received another way, edit client details (a corrected e-mail re-sends the link), and see the full activity history.
+- **Portal preview:** team members can open a client's portal to see what they see, without it counting as the client's visit.
+- **Teams:** invite colleagues by e-mail or shareable link, remove members, and transfer ownership. A workspace is never left without an owner.
+
 ## Quick start
 
 Requirements: PHP 8.2+, Composer, Node 20+, SQLite (default), MySQL or PostgreSQL.
@@ -72,6 +81,9 @@ Without a queue worker the board and portal still work, but e-mails wait in the 
 set `QUEUE_CONNECTION=sync` in `.env` to send them inline instead. Keep `APP_URL` matching the address
 you browse (default `http://localhost:8000`), because e-mailed portal links are built from it.
 
+New sign-ups don't need to verify their e-mail locally (`RELAYDECK_VERIFY_EMAILS=false` in `.env.example`).
+Set it to `true` in production.
+
 In production, run a queue worker and the scheduler:
 
 ```bash
@@ -85,6 +97,7 @@ All settings live in [`config/relaydeck.php`](config/relaydeck.php) and can be o
 
 | Variable | Default | |
 |---|---|---|
+| `RELAYDECK_VERIFY_EMAILS` | `true` | Require new sign-ups to confirm their e-mail (invited teammates are verified by the invite) |
 | `RELAYDECK_PORTAL_TOKEN_TTL_DAYS` | 30 | Portal link lifetime; extended whenever the link is re-sent |
 | `RELAYDECK_PORTAL_RATE_LIMIT` | 60 | Portal requests per minute per IP |
 | `RELAYDECK_UPLOAD_DISK` | `local` | Any private filesystem disk (e.g. `s3`) |
@@ -101,6 +114,7 @@ app/
 │   ├── ClientOnboardingStateService.php   ← every stage change goes through here
 │   ├── DocumentUploadService.php          store file → update item → reconcile stage
 │   ├── ChecklistService.php               add/remove items, approve/reject files
+│   ├── TeamService.php                    invitations, removal, ownership, account deletion
 │   └── ActivityLogger.php
 ├── Events/                ClientStageChanged, DocumentUploaded, ChecklistItemReviewed (all dispatched after commit)
 ├── Listeners/             QueuePortalInvitation, NotifyOwnerOfReadyForReview, NotifyClientOfRejectedDocument

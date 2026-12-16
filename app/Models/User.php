@@ -2,15 +2,15 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\WorkspaceRole;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -50,6 +50,22 @@ class User extends Authenticatable
             'password' => 'hashed',
             'role' => WorkspaceRole::class,
         ];
+    }
+
+    /**
+     * E-mail verification can be switched off (RELAYDECK_VERIFY_EMAILS=false),
+     * which is handy for local development where mail goes to the log.
+     */
+    public function hasVerifiedEmail(): bool
+    {
+        return ! config('relaydeck.verify_emails') || $this->email_verified_at !== null;
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        if (config('relaydeck.verify_emails')) {
+            parent::sendEmailVerificationNotification();
+        }
     }
 
     /** @return BelongsTo<Workspace, $this> */

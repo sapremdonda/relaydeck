@@ -18,6 +18,8 @@ class PortalInvitationMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
+            from: $this->client->workspace->senderAddress(),
+            replyTo: $this->client->workspace->replyToAddresses(),
             subject: sprintf('%s: please upload your onboarding documents', $this->client->workspace->name),
         );
     }
