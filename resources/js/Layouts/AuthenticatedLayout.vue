@@ -57,6 +57,14 @@ const showingNavigationDropdown = ref(false);
                         </div>
 
                         <div class="hidden gap-3 sm:ms-6 sm:flex sm:items-center">
+                            <Link
+                                href="/"
+                                class="glass inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-gray-600 transition hover:-translate-y-0.5 hover:text-fg"
+                            >
+                                <Icon name="arrow-left" class="h-4 w-4" />
+                                <span class="lg:hidden">Website</span>
+                                <span class="hidden lg:inline">Back to website</span>
+                            </Link>
                             <ThemeToggle />
                             <!-- Settings Dropdown -->
                             <div class="relative ms-3">
@@ -174,6 +182,12 @@ const showingNavigationDropdown = ref(false);
                             :active="route().current('team.index')"
                         >
                             Team
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink href="/">
+                            <span class="inline-flex items-center gap-2">
+                                <Icon name="arrow-left" class="h-4 w-4" />
+                                Back to website
+                            </span>
                         </ResponsiveNavLink>
                     </div>
 
