@@ -6,7 +6,7 @@ RelayDeck is a Kanban board for agencies, accountants and consultants, with a st
 behind every card. Clients upload requested documents through a passwordless magic-link portal.
 RelayDeck moves the cards, chases late clients and keeps an audit trail of every step.
 
-Built with Laravel 11, Inertia.js, Vue 3 (`<script setup>`), Pinia and Tailwind CSS.
+Built with Laravel 12, Inertia.js, Vue 3 (`<script setup>`), Pinia and Tailwind CSS.
 Licensed under the [GNU AGPL-3.0](LICENSE).
 
 ---
