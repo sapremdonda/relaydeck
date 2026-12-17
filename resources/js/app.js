@@ -8,11 +8,13 @@ import { createApp, h } from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 import { reveal } from './Directives/reveal';
 import Icon from './Components/Icon.vue';
+import { finishFirstLoad, installPageSkeleton } from './Support/pageSkeleton';
 import { installScrollbar } from './Support/scrollbar';
 import { installTooltips } from './Support/tooltips';
 
 const appName = 'RelayDeck';
 
+installPageSkeleton();
 installTooltips();
 installScrollbar();
 
@@ -53,13 +55,17 @@ createInertiaApp({
             import.meta.glob('./Pages/**/*.vue'),
         ),
     setup({ el, App, props, plugin }) {
-        return createApp({ render: () => h(App, props) })
+        const app = createApp({ render: () => h(App, props) })
             .use(plugin)
             .use(createPinia())
             .use(ZiggyVue)
             .directive('reveal', reveal)
             .component('Icon', Icon)
             .mount(el);
+
+        finishFirstLoad();
+
+        return app;
     },
     progress: {
         color: '#EE5A2A',

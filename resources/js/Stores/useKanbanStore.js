@@ -253,7 +253,11 @@ export const useKanbanStore = defineStore('kanban', () => {
         detailLoading.value = true;
 
         try {
-            const { data } = await axios.get(route('board.clients.show', id));
+            // Keep the skeleton up briefly so the drawer settles in smoothly.
+            const [{ data }] = await Promise.all([
+                axios.get(route('board.clients.show', id)),
+                new Promise((resolve) => setTimeout(resolve, 350)),
+            ]);
             if (activeClientId.value === id) applyDetail(data);
         } catch (error) {
             notify(normaliseError(error).message, 'error');

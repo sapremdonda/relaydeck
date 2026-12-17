@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
+import DrawerSkeleton from '@/Components/Skeleton/DrawerSkeleton.vue';
 import { useKanbanStore } from '@/Stores/useKanbanStore';
 import { ITEM_STATUS, STAGE_ACCENT, fileSize, formatDate, timeAgo } from '@/Support/format';
 
@@ -157,9 +158,7 @@ const ACTOR_DOT = { user: 'bg-indigo-500', client: 'bg-amber-500', system: 'bg-g
                 @keydown.esc="store.closeClient()"
             >
                 <!-- Loading -->
-                <div v-if="store.detailLoading || !client" class="flex flex-1 items-center justify-center text-sm text-gray-500">
-                    Loading client…
-                </div>
+                <DrawerSkeleton v-if="store.detailLoading || !client" />
 
                 <template v-else>
                     <!-- Header -->
