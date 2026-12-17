@@ -95,14 +95,41 @@
         background-color: rgb(var(--surface));
     }
 
-    .dark ::-webkit-scrollbar {
+    /*
+     * One scrollbar for both themes. Its width must never depend on the
+     * theme, or every centred element shifts sideways when switching.
+     * (scrollbar-gutter keeps the space reserved where the browser supports it.)
+     */
+    html {
+        scrollbar-gutter: stable;
+    }
+
+    ::-webkit-scrollbar {
         width: 10px;
         height: 10px;
     }
 
-    .dark ::-webkit-scrollbar-thumb {
-        background: rgb(255 255 255 / 0.12);
+    ::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: rgb(var(--fg) / 0.16);
+        border: 2px solid transparent;
         border-radius: 999px;
+        background-clip: padding-box;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background-color: rgb(var(--fg) / 0.3);
+    }
+
+    /* Firefox has no ::-webkit-scrollbar; give it the same thin bar. */
+    @supports not selector(::-webkit-scrollbar) {
+        html {
+            scrollbar-width: thin;
+            scrollbar-color: rgb(var(--fg) / 0.22) transparent;
+        }
     }
 }
 
