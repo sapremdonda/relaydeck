@@ -96,12 +96,20 @@
     }
 
     /*
-     * One scrollbar for both themes. Its width must never depend on the
-     * theme, or every centred element shifts sideways when switching.
-     * (scrollbar-gutter keeps the space reserved where the browser supports it.)
+     * Scrollbars. The page's own scrollbar is hidden and replaced by
+     * RelayDeck's overlay bar (resources/js/Support/scrollbar.js), so it
+     * never takes width and nothing shifts between themes or pages. Inner
+     * scroll areas (drawer, modals) keep a thin native bar, identical in
+     * both themes. Touch devices keep their own overlay bar.
      */
-    html {
-        scrollbar-gutter: stable;
+    @media (pointer: fine) {
+        html {
+            scrollbar-width: none;
+        }
+
+        html::-webkit-scrollbar {
+            display: none;
+        }
     }
 
     ::-webkit-scrollbar {
@@ -124,13 +132,65 @@
         background-color: rgb(var(--fg) / 0.3);
     }
 
-    /* Firefox has no ::-webkit-scrollbar; give it the same thin bar. */
+    /* Firefox: same thin bar for inner scroll areas. */
     @supports not selector(::-webkit-scrollbar) {
-        html {
+        * {
             scrollbar-width: thin;
             scrollbar-color: rgb(var(--fg) / 0.22) transparent;
         }
+
+        @media (pointer: fine) {
+            html {
+                scrollbar-width: none;
+            }
+        }
     }
+}
+
+/* RelayDeck page scrollbar (overlay). */
+.rd-scrollbar {
+    position: fixed;
+    top: 6px;
+    right: 3px;
+    bottom: 6px;
+    z-index: 90;
+    width: 14px;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    cursor: default;
+}
+
+.rd-scrollbar.is-visible {
+    opacity: 1;
+}
+
+.rd-scrollbar.is-disabled {
+    display: none;
+}
+
+.rd-scrollbar-thumb {
+    position: absolute;
+    top: 0;
+    right: 3px;
+    width: 5px;
+    border-radius: 999px;
+    background: rgb(var(--fg) / 0.28);
+    will-change: transform;
+    transition:
+        width 0.18s ease,
+        right 0.18s ease,
+        background-color 0.18s ease;
+}
+
+.rd-scrollbar:hover .rd-scrollbar-thumb,
+.rd-scrollbar.is-dragging .rd-scrollbar-thumb {
+    right: 2px;
+    width: 9px;
+    background: rgb(var(--fg) / 0.42);
+}
+
+.rd-scrollbar.is-dragging .rd-scrollbar-thumb {
+    background: rgb(238 90 42 / 0.85);
 }
 
 /* Status colours: soft tints instead of bright pastels in the dark. */

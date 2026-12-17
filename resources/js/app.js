@@ -8,11 +8,13 @@ import { createApp, h } from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 import { reveal } from './Directives/reveal';
 import Icon from './Components/Icon.vue';
+import { installScrollbar } from './Support/scrollbar';
 import { installTooltips } from './Support/tooltips';
 
 const appName = 'RelayDeck';
 
 installTooltips();
+installScrollbar();
 
 // Liquid glass: a very faint sheen follows the pointer, but only over small
 // glass elements (buttons, cards). Large panels, bars and columns stay still.
